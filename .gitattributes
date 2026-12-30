@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# A CRLF shebang breaks the CLI on Linux and macOS.
+*.js text eol=lf

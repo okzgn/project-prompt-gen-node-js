@@ -1,155 +1,197 @@
 # Project Prompt Generator
 
-A lightweight, zero-dependency Node.js CLI tool designed to pack an entire codebase (or specific modules) into a single, structured Markdown context prompt for Large Language Models (LLMs).
+Turn a codebase into **one Markdown file** you can paste into any LLM chat: folder tree, source code and your instructions.
 
-It automatically generates a visual directory tree, reads source code files, maps code syntax highlighting, handles file size limits to save LLM tokens, and provides intelligent folder filtering (restricted vs. whitelisted subfolders).
-
----
-
-## 📌 Features
-
-- **Zero External Dependencies:** Built using 100% native Node.js APIs (`fs`, `path`, `process`, `util`).
-- **Visual Directory Tree:** Generates an ASCII tree structure (using `├──`, `└──`) of your project for high-level architectural awareness.
-- **Smart Token & File Guardrails:** Automatically omits binary files, lockfiles, minified files (`.min.js`, `.min.css`), and files exceeding **100 KB** or **3,000 lines**.
-- **Advanced Whitelist & Restriction Filtering:** Focus deep LLM context on a single subfolder (e.g., `login`) while hiding surrounding modules within a parent directory (e.g., `src/modules`).
-- **Automatic Language Mapping:** Maps 20+ file extensions (`.ts`, `.py`, `.rs`, `.go`, `.vue`, `.jsx`, `.env`, etc.) to Markdown code block identifiers for optimal syntax highlighting.
-- **Native CLI Argument Parsing:** Flexible flags (`--target`, `--out`, `--include`, `--restrict`, `--instructions`, `--write`).
+No dependencies. Nothing is sent anywhere. Version 1.3.0 ([what changed](CHANGELOG.md)).
 
 ---
 
-## 📁 Repository Structure
+## ⚡ Quick start
+
+You need [Node.js](https://nodejs.org) 14 or newer.
+
+```bash
+git clone https://github.com/okzgn/project-prompt-gen-node-js.git
+```
+
+```bash
+cd project-prompt-gen-node-js
+```
+
+```bash
+node index.js ../my-app
+```
+
+The result is saved in `_prompts/`, in the folder you run the command from. Open it, copy it, paste it into your chat.
+
+**Want a `project-prompt` command that works anywhere?** Install it from the cloned folder:
+
+```bash
+npm install -g .
+```
+
+Then run `project-prompt` inside any project. The examples below use that command; `node index.js` works the same.
+
+---
+
+## 🧭 Common tasks
+
+| I want to… | Command |
+| :--- | :--- |
+| Pack the current folder | `project-prompt` |
+| Pack another folder | `project-prompt ../backend-api` |
+| Add my question at the end | `project-prompt --instructions="Find security bugs in the login"` |
+| Send only some folders | `project-prompt --include=login,user` |
+| Hide a big folder, except some parts | `project-prompt --restrict=modules --include=login` |
+| Choose the file name | `project-prompt --out=backend.txt` |
+| Print instead of saving | `project-prompt --write=false` |
+
+---
+
+## 🎛️ Options
+
+`project-prompt [folder] [options]`. Options accept `--name=value` or `--name value`.
+
+| Option | What it does | Default |
+| :--- | :--- | :--- |
+| `[folder]` or `--target=<folder>` | Project to pack. | Current folder |
+| `--include=<a,b>` | Include only the code of these folders. With `--restrict`, they are the exceptions. | Everything |
+| `--restrict=<a,b>` | Leave out the code inside these folders. | None |
+| `--instructions=<text>` | Text added at the end of the prompt. | None |
+| `--out=<name>` | File name inside `_prompts/`. | `project_prompt_<timestamp>.txt` |
+| `--write=false` | Print to the terminal (stdout) instead of saving. | `true` |
+| `--keep=<a,b>` | Read folders that are skipped by default or by `.gitignore`. | None |
+| `--gitignore=false` | Do not apply `.gitignore` rules. | `true` |
+| `--allow-secrets` | Keep secret files and do not redact tokens. | Off |
+| `-h`, `--help` / `-v`, `--version` | Show help or version. | |
+
+### How folder filters work
+
+A plain name (`login`) matches **every** folder with that name. A path (`src/modules/login`) matches **one**, starting from the project folder.
+
+With `--restrict=modules --include=login`:
 
 ```text
-.
-├── core/
-│   └── default_to_str.js   # Main engine: Directory traversal, tree generator, and file reader
-├── _prompts/               # Output directory where generated prompts are saved
-├── index.js                # CLI entry point and native argument parser
-└── LICENSE                 # Project license
-└── README.md               # Project documentation
+src/
+├── modules/
+│   ├── login/     ← code included
+│   ├── payments/  ← listed in the tree, code left out
+│   └── index.js   ← listed in the tree, code left out
+└── app.js         ← code included
 ```
+
+The tree always shows the whole project, so the LLM knows what exists even when it cannot see the code. Files such as `package.json` in the project folder are always included.
 
 ---
 
-## ⚡ Quick Start
+## 📦 What goes into the prompt
 
-### Prerequisites
-- **Node.js** v14.0.0 or higher installed.
+**Included:** JavaScript and TypeScript (including `.mjs`, `.cjs`), Python, Java, Kotlin, C, C++, C#, Go, Rust, Swift, Ruby, PHP, Dart, shell and PowerShell, HTML, CSS, Vue, Svelte, Astro, SQL, JSON, YAML, TOML, XML, Markdown, `Dockerfile`, `Makefile`, `requirements.txt` and similar.
 
-### Execution
+**Left out:**
 
-Simply run `index.js` with Node.js:
+- Everything your `.gitignore` files exclude, including the ones above the folder you pack.
+- Dependencies, build output and caches: `node_modules`, `vendor`, `dist`, `build`, `out`, `target`, `obj`, `coverage`, `venv`, `__pycache__`, `.next` and similar.
+- Lock files, minified files (`.min.js`, `.min.css`), `LICENSE`.
+- Links to other files or folders (they are never followed).
+- Files over **100 KB** or **3,000 lines**, and binary files (a short note takes their place).
 
-```bash
-node index.js
-```
-
-By default, this scans the current directory (`./`) and outputs a timestamped `.txt` file inside the `_prompts/` folder.
-
----
-
-## 🎛️ CLI Usage & Options
-
-You can pass command-line arguments using flags:
-
-| Flag | Description | Default Value | Example |
-| :--- | :--- | :--- | :--- |
-| `--target` | Root directory of the project to scan. | `./` | `--target=../my-app` |
-| `--out` | Output file name saved in `_prompts/`. | `project_prompt_<timestamp>.txt` | `--out=refactor_context.txt` |
-| `--instructions` | Custom prompt instructions appended at the end of the file. | `""` | `--instructions="Refactor login to TypeScript"` |
-| `--include` | Comma-separated list of whitelisted subfolder names to read. | `[]` | `--include=login,auth` |
-| `--restrict` | Comma-separated list of parent container folders to restrict. | `[]` | `--restrict=modules,services` |
-| `--write` | Set to `false` to print output to `stdout` instead of saving a file. | `true` | `--write=false` |
+After each run you get a list of what was left out and why, with the option that brings it back when there is one.
 
 ---
 
-## 💡 Usage Examples
+## 🔒 Your secrets
 
-### 1. Basic Prompt Generation
-Scan current directory and create a prompt file in `_prompts/`:
-```bash
-node index.js
-```
+Before you paste a prompt into an online service, check what is in it. The tool helps in three ways:
 
-### 2. Scan a Different Project with Custom Output Name
-```bash
-node index.js --target=../backend-api --out=backend_context.txt
-```
+1. It applies your `.gitignore`.
+2. It skips files made to hold credentials: `.env` files, `credentials.json`, `secrets.yml`, service account keys and similar. Templates such as `.env.example` are kept.
+3. It replaces well-known keys with `[REDACTED …]`: private keys, AWS, GitHub, Google, Slack, Stripe, OpenAI, Anthropic and npm tokens, and passwords inside URLs.
 
-### 3. Focus Context on Specific Modules (Restricted vs. Whitelisted)
-If you have a large project like `src/modules/` containing 50 folders, but you only want to send the `login` and `user` code:
-```bash
-node index.js --target=./ --restrict=modules --include=login,user
-```
-*Result:* The LLM will see the overall directory structure, but source code will **only** be extracted for the `login` and `user` folders inside `modules`. All other folders in `modules` will be marked as `[CONTENT OMITTED]`.
-
-### 4. Append Custom Prompt Instructions
-```bash
-node index.js --instructions="Review this codebase for security vulnerabilities in authentication."
-```
-
-### 5. Print Prompt Directly to Terminal (No File Saved)
-```bash
-node index.js --write=false
-```
+This is a safety net, **not a guarantee**: a password written as plain text in your code is not detected.
 
 ---
 
-## ⚙️ Default Configurations
+## 📄 Output format
 
-### Ignored Directories & Files
-The tool automatically ignores standard build artifacts, dependency directories, and system files:
-- **Directories:** `node_modules`, `.git`, `.vscode`, `.idea`, `.angular`, `.cache`, `.gradle`, `.sourcemaps`, `.tmp`, `_prompts`
-- **Files:** `package-lock.json`, `tsconfig.tsbuildinfo`, `.editorconfig`, `LICENSE`, `.gitignore`, `.min.js`, `.min.css`
-
-### Supported File Extensions
-Supported extensions are automatically mapped to Markdown syntax tags:
-`.js`, `.ts`, `.jsx`, `.tsx`, `.json`, `.html`, `.css`, `.scss`, `.vue`, `.svelte`, `.py`, `.java`, `.rs`, `.go`, `.php`, `.sql`, `.yaml`, `.yml`, `.xml`, `.sh`, `.md`, `.env`
-
----
-
-## 📄 Output Prompt Format Example
-
-The generated `.txt` file is formatted as follows:
-
-```markdown
+`````markdown
 --- START OF PROJECT CONTEXT ---
-PROJECT: "project-prompt-generator"
+
+PROJECT: "my-app"
 
 --- PROJECT STRUCTURE ---
-├── core
-│   └── default_to_str.js
-└── index.js
+├── package.json
+└── src
+    └── app.js
 
 --- CONFIGURATION FILES ---
 
 ================ FILE: package.json ================
----json
-{
-  "name": "project-prompt-generator",
-  "version": "1.0.0"
-}
----
+
+```json
+{ "name": "my-app" }
+```
 --------------------------------------------------
 
 --- SOURCE CODE IN ROOT FOLDER ---
 
-================ FILE: index.js ================
----javascript
-const { generateProjectPrompt } = require('./core/default_to_str');
-///...
----
+================ FOLDER: src ================
+
+================ FILE: src/app.js ================
+
+```javascript
+console.log('hello');
+```
 --------------------------------------------------
+
+================ END FOLDER: src ================
 
 --- END OF PROJECT CONTEXT ---
 
-Refactor the authentication logic using best practices.
+Your instructions go here.
+`````
+
+**Windows PowerShell tip:** let the tool save the file (the default). Redirecting with `>` can corrupt the tree lines and accented characters.
+
+---
+
+## 🧩 Use it from your own code
+
+```js
+const { generateProjectPrompt } = require('./core/default_to_str');
+
+const prompt = generateProjectPrompt(
+    'Explain this project',   // instructions
+    '../my-app',              // folder
+    ['login'],                // include
+    ['modules'],              // restrict
+    [],                       // extra files for the configuration section
+    { onReport: report => console.log(report) }
+);
 ```
+
+Options: `useGitignore` (default `true`), `allowSecrets` (`false`), `keep` (folder names) and `onReport`.
+
+---
+
+## 🛠️ Development
+
+```text
+index.js                  Command line: arguments, report, output file
+core/default_to_str.js    Scans the project and writes the prompt
+core/gitignore.js         .gitignore rules
+core/secrets.js           Secret files and token redaction
+test/                     Tests
+```
+
+```bash
+npm test
+```
+
+Tests need Node.js 18 or newer and have no dependencies. One of them compares the `.gitignore` support with `git` itself. The global Git ignore file (`core.excludesFile`) is not read.
 
 ---
 
 ## 📝 License
 
-This project is open-source and available under the [MIT License](LICENSE).
-
-Copyright (c) 2026 [OKZGN](https://okzgn.com)
+[MIT](LICENSE). Copyright (c) 2026 [OKZGN](https://okzgn.com)

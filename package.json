@@ -1,0 +1,33 @@
+{
+  "name": "project-prompt-generator",
+  "version": "1.3.0",
+  "description": "Zero-dependency CLI that packs a codebase into a single Markdown prompt for LLMs.",
+  "main": "core/default_to_str.js",
+  "bin": {
+    "project-prompt": "index.js"
+  },
+  "files": [
+    "index.js",
+    "core/",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=14"
+  },
+  "keywords": [
+    "llm",
+    "prompt",
+    "context",
+    "cli"
+  ],
+  "author": "OKZGN (https://okzgn.com)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/okzgn/project-prompt-gen-node-js.git"
+  }
+}
