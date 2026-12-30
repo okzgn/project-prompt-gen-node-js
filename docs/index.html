@@ -5,7 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Project Prompt Generator: your whole project, one prompt</title>
     <meta name="description" content="Zero-dependency CLI that packs a codebase into a single Markdown prompt for LLMs. It runs on your computer and sends nothing anywhere.">
+    <meta name="theme-color" content="#fbfaf6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e0d0c" media="(prefers-color-scheme: dark)">
+    <link rel="canonical" href="https://okzgn.github.io/project-prompt-gen-node-js/">
+    <link rel="alternate" hreflang="en" href="https://okzgn.github.io/project-prompt-gen-node-js/">
+    <link rel="alternate" hreflang="es" href="https://okzgn.github.io/project-prompt-gen-node-js/es/">
     <meta property="og:type" content="website">
+    <meta property="og:url" content="https://okzgn.github.io/project-prompt-gen-node-js/">
+    <meta property="og:image" content="https://okzgn.github.io/project-prompt-gen-node-js/assets/social.png">
+    <meta name="twitter:card" content="summary_large_image">
     <meta property="og:title" content="Project Prompt Generator">
     <meta property="og:description" content="Pack a whole project into one text file and paste it into any AI chat.">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -27,10 +35,10 @@
 
     <header class="top">
         <div class="tools">
-            <button class="icon-button js-only" type="button" data-theme-toggle data-auto="Theme: system" data-light="Theme: light" data-dark="Theme: dark">
+            <button class="icon-button js-only" type="button" data-theme-toggle data-auto="Theme: auto" data-light="Theme: light" data-dark="Theme: dark">
                 <svg data-icon="auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path fill="currentColor" d="M12 3.5a8.5 8.5 0 0 0 0 17z"/></svg>
                 <svg data-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
-                <svg data-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 0 1 9.4 4 8.4 8.4 0 1 0 20 14.600z"/></svg>
+                <svg data-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 0 1 9.4 4 8.4 8.4 0 1 0 20 14.6z"/></svg>
             </button>
             <button class="search-button js-only" type="button" data-search-open aria-label="Search the documentation">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
@@ -84,7 +92,7 @@
 <span style="--i:5"> </span>
 <span style="--i:6" class="hl-head">======= FILE: src/app.js =======</span>
 <span style="--i:7">```javascript</span>
-<span style="--i:8">const login = require('./modules/login/login');</span>
+<span style="--i:8">const login = require('./modules');</span>
 <span style="--i:9"> </span>
 <span style="--i:10">login('ana', 'secret');</span>
 <span style="--i:11">```</span></pre>
@@ -93,7 +101,7 @@
                     <span class="chip two">login.js</span>
                     <span class="chip three">pay.js</span>
                     <span class="kept">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.500 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>
                         .env <b>kept out</b>
                     </span>
                 </div>
@@ -116,23 +124,24 @@
 
             <div class="content">
                 <section id="quick-start">
-                    <p class="tab-label">01</p>
+                    <p class="tab-label" aria-hidden="true">01</p>
                     <h2>Quick start</h2>
                     <p>You need <a href="https://nodejs.org">Node.js</a> 14 or newer. There is nothing else to install.</p>
                     <ol class="steps">
-                        <li>
+                        <li data-keywords="install download">
                             <h3>Get it and run it</h3>
 <pre class="code"><code>git clone https://github.com/okzgn/project-prompt-gen-node-js.git
 cd project-prompt-gen-node-js
 node index.js ../my-app</code></pre>
                             <p>Change <code>../my-app</code> to your project folder. The result is saved in <code>_prompts/</code>.</p>
                         </li>
-                        <li>
-                            <h3>Use it from anywhere <span class="optional">optional</span></h3>
+                        <li data-keywords="global command upgrade">
+                            <h3>Use it from anywhere <span class="optional">(optional)</span></h3>
                             <pre class="code"><code>npm install -g .</code></pre>
-                            <p>Run it once, inside the cloned folder. Then <code>project-prompt</code> works in any folder. The examples here use it, and <code>node index.js</code> does the same.</p>
+                            <p>Run it once, inside the cloned folder. Then <code>project-prompt</code> works in any folder. Keep the cloned folder: the command runs from it, and <code>git pull</code> updates it.</p>
+                            <p>The examples here use <code>project-prompt</code>; <code>node index.js</code> does the same.</p>
                         </li>
-                        <li>
+                        <li data-keywords="chatgpt claude gemini copilot">
                             <h3>Paste it into your chat</h3>
                             <p>Open the file in <code>_prompts/</code> and copy everything. Or copy it without opening it: save it with a fixed name,</p>
                             <pre class="code"><code>project-prompt <span class="nw">--out=prompt.txt</span></code></pre>
@@ -161,8 +170,8 @@ node index.js ../my-app</code></pre>
                     </ol>
                 </section>
 
-                <section id="output">
-                    <p class="tab-label">02</p>
+                <section id="output" data-keywords="output result example format">
+                    <p class="tab-label" aria-hidden="true">02</p>
                     <h2>What you get</h2>
                     <p>One text file, ready to paste, always in the same order.</p>
                     <ol class="parts">
@@ -172,7 +181,7 @@ node index.js ../my-app</code></pre>
                         <li><b>Your instructions</b> Your question, at the end.</li>
                     </ol>
                     <figure class="sheet output">
-                        <figcaption><span>Output of: project-prompt --instructions="Find security bugs in the login"</span></figcaption>
+                        <figcaption><span>Output of: project-prompt <span class="nw">--instructions=</span>"Find security bugs in the login"</span></figcaption>
 <pre tabindex="0"><span class="hl-head">--- START OF PROJECT CONTEXT ---</span>
 
 PROJECT: "my-app"
@@ -207,7 +216,7 @@ PROJECT: "my-app"
 ================ FILE: src/app.js ================
 
 ```javascript
-const login = require('./modules/login/login');
+const login = require('./modules');
 
 login('ana', 'secret');
 ```
@@ -221,8 +230,8 @@ Find security bugs in the login</pre>
                     </figure>
                 </section>
 
-                <section id="recipes">
-                    <p class="tab-label">03</p>
+                <section id="recipes" data-keywords="examples commands">
+                    <p class="tab-label" aria-hidden="true">03</p>
                     <h2>Recipes</h2>
                     <p>Find what you want to do and copy the command.</p>
                     <div class="cards">
@@ -236,8 +245,8 @@ Find security bugs in the login</pre>
                     </div>
                 </section>
 
-                <section id="filters">
-                    <p class="tab-label">04</p>
+                <section id="filters" data-keywords="include exclude">
+                    <p class="tab-label" aria-hidden="true">04</p>
                     <h2>Folder filters</h2>
                     <p>Choose which code goes in. The tree always shows every name. Try it:</p>
                     <div class="filters" data-filters data-code-label="code included" data-name-label="name only">
@@ -262,17 +271,17 @@ Find security bugs in the login</pre>
                 </section>
 
                 <section id="options">
-                    <p class="tab-label">05</p>
+                    <p class="tab-label" aria-hidden="true">05</p>
                     <h2>All options</h2>
                     <p><code>project-prompt [folder] [options]</code>. Write <code>--name=value</code> or <code>--name value</code>.</p>
                     <table class="table">
                         <thead><tr><th>Option</th><th>What it does</th></tr></thead>
                         <tbody>
                             <tr><td><code>--include=&lt;a,b&gt;</code></td><td>Only the code of these folders (or exceptions to <code>--restrict</code>).</td></tr>
-                            <tr><td><code>--restrict=&lt;a,b&gt;</code></td><td>Hide the code inside these folders.</td></tr>
+                            <tr data-keywords="exclude ignore skip"><td><code>--restrict=&lt;a,b&gt;</code></td><td>Hide the code inside these folders.</td></tr>
                             <tr><td><code>--instructions=&lt;text&gt;</code></td><td>Add text at the end of the prompt.</td></tr>
                             <tr><td><code>--out=&lt;name&gt;</code></td><td>File name inside <code>_prompts/</code> (default: timestamped).</td></tr>
-                            <tr><td><code>--write=false</code></td><td>Print to the terminal instead of saving.</td></tr>
+                            <tr data-keywords="stdout console preview"><td><code>--write=false</code></td><td>Print to the terminal instead of saving.</td></tr>
                             <tr><td><code>--keep=&lt;a,b&gt;</code></td><td>Read folders that are skipped by default or by <code>.gitignore</code>.</td></tr>
                             <tr><td><code>--gitignore=false</code></td><td>Do not apply <code>.gitignore</code>.</td></tr>
                             <tr><td><code>--allow-secrets</code></td><td>Include secret files and redact nothing.</td></tr>
@@ -284,27 +293,27 @@ Find security bugs in the login</pre>
                 </section>
 
                 <section id="missing">
-                    <p class="tab-label">06</p>
+                    <p class="tab-label" aria-hidden="true">06</p>
                     <h2>Is something missing?</h2>
                     <p>After each run, the tool lists what it skipped on purpose. Find the message here.</p>
                     <table class="table messages">
                         <thead><tr><th>Message</th><th>Why</th><th>To include it</th></tr></thead>
                         <tbody>
                             <tr><td><code>Secret files excluded</code></td><td>The file is made to hold credentials.</td><td><code>--allow-secrets</code></td></tr>
-                            <tr><td><code>Secrets redacted</code></td><td>A key or password was replaced.</td><td><code>--allow-secrets</code></td></tr>
-                            <tr><td><code>Skipped by .gitignore</code></td><td>Your <code>.gitignore</code> excludes it.</td><td><code>--gitignore=false</code>, or <code>--keep=&lt;folder&gt;</code></td></tr>
-                            <tr><td><code>Skipped folders</code></td><td>Dependencies, build output or caches.</td><td><code>--keep=&lt;folder&gt;</code></td></tr>
-                            <tr><td><code>Omitted for size</code></td><td>Over 100 KB or 3,000 lines.</td><td>Not possible: split the file.</td></tr>
+                            <tr data-keywords="api token"><td><code>Secrets redacted</code></td><td>A key or password was replaced.</td><td><code>--allow-secrets</code></td></tr>
+                            <tr data-keywords="ignored"><td><code>Skipped by .gitignore</code></td><td>Your <code>.gitignore</code> excludes it.</td><td><code>--gitignore=false</code>, or <code>--keep=&lt;folder&gt;</code></td></tr>
+                            <tr><td><code>Skipped folders</code></td><td>Dependencies, build output or caches.</td><td><code>--keep=&lt;folder&gt;</code>, or just a part: <code>--keep=dist/api</code></td></tr>
+                            <tr data-keywords="limit maximum large big"><td><code>Omitted for size</code></td><td>Over 100 KB or 3,000 lines.</td><td>Not possible: split the file.</td></tr>
                             <tr><td><code>Links not followed</code></td><td>Links are never followed.</td><td>Run the tool on the real folder.</td></tr>
-                            <tr><td><code>matched no folder</code></td><td>Misspelled, or inside a skipped folder.</td><td>Check the name, including capitals.</td></tr>
+                            <tr><td><code>matched no folder</code></td><td>Misspelled, or inside a skipped folder.</td><td>Check the name, including capitals, or use <code>--keep</code>.</td></tr>
                             <tr><td><code>no file content was included</code></td><td>The filters left everything out, or no file type is supported.</td><td>Check the other messages.</td></tr>
                             <tr><td><em>(no message)</em></td><td>That file type is not read, or it is a lock or minified file.</td><td>See <a href="#files">what gets read</a>.</td></tr>
                         </tbody>
                     </table>
                 </section>
 
-                <section id="safety">
-                    <p class="tab-label">07</p>
+                <section id="safety" data-keywords="secrets api keys tokens privacy security">
+                    <p class="tab-label" aria-hidden="true">07</p>
                     <h2>Before you paste</h2>
                     <p>The tool applies your <code>.gitignore</code> and skips credential files: <code>.env</code>, <code>credentials.json</code>, <code>secrets.yml</code>, service account keys and similar. Templates such as <code>.env.example</code> are kept.</p>
                     <p>It also replaces the keys it recognizes with <code>[REDACTED …]</code>:</p>
@@ -326,25 +335,25 @@ Find security bugs in the login</pre>
                 </section>
 
                 <section id="files">
-                    <p class="tab-label">08</p>
+                    <p class="tab-label" aria-hidden="true">08</p>
                     <h2>What gets read</h2>
                     <table class="table types">
                         <thead><tr><th>Kind</th><th>Files</th></tr></thead>
                         <tbody>
-                            <tr><td>Web</td><td><code>.js</code> <code>.mjs</code> <code>.cjs</code> <code>.jsx</code> <code>.ts</code> <code>.mts</code> <code>.cts</code> <code>.tsx</code> <code>.html</code> <code>.hta</code> <code>.css</code> <code>.scss</code> <code>.sass</code> <code>.less</code> <code>.vue</code> <code>.svelte</code> <code>.astro</code></td></tr>
-                            <tr><td>Languages</td><td><code>.py</code> <code>.rb</code> <code>.php</code> <code>.lua</code> <code>.java</code> <code>.kt</code> <code>.kts</code> <code>.scala</code> <code>.gradle</code> <code>.c</code> <code>.h</code> <code>.cpp</code> <code>.cc</code> <code>.hpp</code> <code>.cs</code> <code>.go</code> <code>.rs</code> <code>.swift</code> <code>.dart</code> <code>.zig</code> <code>.ex</code> <code>.exs</code> <code>.sol</code></td></tr>
-                            <tr><td>Scripts</td><td><code>.sh</code> <code>.ps1</code> <code>.bat</code> <code>.cmd</code> <code>.vbs</code></td></tr>
-                            <tr><td>Data, config and docs</td><td><code>.json</code> <code>.yaml</code> <code>.yml</code> <code>.toml</code> <code>.xml</code> <code>.md</code></td></tr>
-                            <tr><td>Databases, APIs, infrastructure</td><td><code>.sql</code> <code>.prisma</code> <code>.graphql</code> <code>.gql</code> <code>.proto</code> <code>.tf</code></td></tr>
+                            <tr data-keywords="javascript typescript react node"><td>Web</td><td><code>.js</code> <code>.mjs</code> <code>.cjs</code> <code>.jsx</code> <code>.ts</code> <code>.mts</code> <code>.cts</code> <code>.tsx</code> <code>.html</code> <code>.hta</code> <code>.css</code> <code>.scss</code> <code>.sass</code> <code>.less</code> <code>.vue</code> <code>.svelte</code> <code>.astro</code></td></tr>
+                            <tr data-keywords="python ruby kotlin c++ c# csharp golang rust flutter elixir solidity"><td>Languages</td><td><code>.py</code> <code>.rb</code> <code>.php</code> <code>.lua</code> <code>.java</code> <code>.kt</code> <code>.kts</code> <code>.scala</code> <code>.gradle</code> <code>.c</code> <code>.h</code> <code>.cpp</code> <code>.cc</code> <code>.hpp</code> <code>.cs</code> <code>.go</code> <code>.rs</code> <code>.swift</code> <code>.dart</code> <code>.zig</code> <code>.ex</code> <code>.exs</code> <code>.sol</code></td></tr>
+                            <tr data-keywords="bash shell powershell batch"><td>Scripts</td><td><code>.sh</code> <code>.ps1</code> <code>.bat</code> <code>.cmd</code> <code>.vbs</code></td></tr>
+                            <tr data-keywords="markdown"><td>Data, config and docs</td><td><code>.json</code> <code>.yaml</code> <code>.yml</code> <code>.toml</code> <code>.xml</code> <code>.md</code></td></tr>
+                            <tr data-keywords="terraform protobuf"><td>Databases, APIs, infrastructure</td><td><code>.sql</code> <code>.prisma</code> <code>.graphql</code> <code>.gql</code> <code>.proto</code> <code>.tf</code></td></tr>
                             <tr><td>By name</td><td><code>Dockerfile</code> <code>Containerfile</code> <code>Makefile</code> <code>CMakeLists.txt</code> <code>requirements.txt</code> <code>go.mod</code> <code>Gemfile</code> <code>Rakefile</code> <code>Jenkinsfile</code> <code>Procfile</code> and templates such as <code>.env.example</code></td></tr>
                         </tbody>
                     </table>
                     <p>Left out: lock files, minified files (<code>.min.js</code>, <code>.min.css</code>), links, dependency, build and cache folders such as <code>node_modules</code>, <code>vendor</code>, <code>dist</code>, <code>build</code>, <code>coverage</code>, <code>venv</code> and <code>.next</code> (<a href="https://github.com/okzgn/project-prompt-gen-node-js/blob/main/core/default_to_str.js">full list</a>), and whatever <code>.gitignore</code> says.</p>
-                    <p>Binary files, and files over 100 KB or 3,000 lines, show a short note instead of their content. When you pack a subfolder, the repository's rules still apply. The global Git ignore file is not read.</p>
+                    <p data-keywords="images limit maximum size">Binary files, and files over 100 KB or 3,000 lines, show a short note instead of their content. When you pack a subfolder, the repository's rules still apply. The global Git ignore file is not read.</p>
                 </section>
 
-                <section id="library">
-                    <p class="tab-label">09</p>
+                <section id="library" data-keywords="api module import">
+                    <p class="tab-label" aria-hidden="true">09</p>
                     <h2>Use it from code</h2>
                     <p>The same engine works as a function.</p>
 <pre class="code"><code>const { generateProjectPrompt } = require('./core/default_to_str');
@@ -354,14 +363,14 @@ const prompt = generateProjectPrompt(
     '../my-app',              // folder
     ['login'],                // include
     ['modules'],              // restrict
-    [],                       // extra files to read, even if a filter would skip them
+    [],                       // files to always read
     { onReport: report =&gt; console.log(report) }
 );</code></pre>
                     <p>Options: <code>useGitignore</code> (default <code>true</code>), <code>allowSecrets</code> (<code>false</code>), <code>keep</code> (folder names or paths) and <code>onReport</code>. It returns the prompt and prints nothing.</p>
                 </section>
 
-                <section id="contribute">
-                    <p class="tab-label">10</p>
+                <section id="contribute" data-keywords="development">
+                    <p class="tab-label" aria-hidden="true">10</p>
                     <h2>Contribute</h2>
                     <table class="table">
                         <thead><tr><th>File</th><th>What it does</th></tr></thead>
@@ -395,11 +404,11 @@ const prompt = generateProjectPrompt(
     <dialog class="search" data-search-dialog aria-label="Search the documentation">
         <form class="search-box" method="dialog">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-            <input type="search" placeholder="Search docs…" aria-label="Search docs" role="combobox" aria-expanded="true" aria-controls="results" autocomplete="off" spellcheck="false">
+            <input type="text" enterkeyhint="go" placeholder="Search docs…" aria-label="Search docs" role="combobox" aria-expanded="true" aria-controls="results" autocomplete="off" spellcheck="false">
             <button aria-label="Close"><kbd>Esc</kbd></button>
         </form>
         <ul class="results" id="results" role="listbox" aria-label="Results"></ul>
-        <p class="search-empty" hidden>Nothing found. Try another word.</p>
+        <p class="search-empty" role="status" data-text="Nothing found. Try another word."></p>
         <p class="search-hint"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>Esc</kbd> close</span></p>
     </dialog>
 </body>

@@ -25,6 +25,7 @@
   ],
   "author": "OKZGN (https://okzgn.com)",
   "license": "MIT",
+  "homepage": "https://okzgn.github.io/project-prompt-gen-node-js/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/okzgn/project-prompt-gen-node-js.git"

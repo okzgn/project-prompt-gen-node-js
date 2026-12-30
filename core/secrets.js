@@ -25,10 +25,10 @@ const TOKENS = [
     ['AWS access key', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g],
     ['GitHub token', /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_\w{50,})\b/g],
     ['Google API key', /\bAIza[\w-]{35}(?![\w-])/g],
-    ['Slack token', /\bxox[abposr]-[A-Za-z0-9-]{10,}/g],
+    ['Slack token', /\b(?:xox[abeoprs]|xapp)-[A-Za-z0-9-]{10,}/g],
     ['Stripe live key', /\b[rs]k_live_[A-Za-z0-9]{16,}\b/g],
     ['Anthropic API key', /\bsk-ant-[\w-]{20,}/g],
-    ['OpenAI API key', /\bsk-(?:proj-[\w-]{40,}|[A-Za-z0-9]{40,}\b)/g],
+    ['OpenAI API key', /\bsk-(?:(?:proj|svcacct|admin)-[\w-]{40,}|[A-Za-z0-9]{40,}\b)/g],
     ['npm token', /\bnpm_[A-Za-z0-9]{36}\b/g]
 ];
 

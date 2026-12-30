@@ -17,6 +17,8 @@ function generate(root, { include, restrict, config, ...options } = {}) {
 const FAKE = {
     aws: 'AKIA' + 'ABCDEFGHIJKLMNOP',
     github: 'ghp_' + 'a'.repeat(36),
+    openai: 'sk-' + 'svcacct-' + 'a1_-'.repeat(12),
+    slack: 'xapp-' + '1-A0-123-abcdef',
     pem: ['-----BEGIN ', 'PRIVATE KEY-----\n', 'MIIEvQIBADAN'.repeat(6), '\n-----END ', 'PRIVATE KEY-----'].join('')
 };
 
@@ -34,15 +36,16 @@ test('skips secret files but keeps env templates and source code', t => {
 test('redacts known token formats and leaves placeholders alone', t => {
     const root = makeProject(t, {
         'a.js': `const k = "${FAKE.aws}";\nconst g = "${FAKE.github}";\n`,
+        'b.js': `const o = "${FAKE.openai}";\nconst s = "${FAKE.slack}";\n`,
         'key.json': JSON.stringify({ key: FAKE.pem }),
         'db.js': `const a = "postgres://${'admin:hunter2'}@db/app";\n` + 'const b = `postgres://u:${password}@db/app`;\n',
         'pem.js': `const HEAD = '-----BEGIN ${'PRIVATE KEY'}-----';\nconst TAIL = '-----END ${'PRIVATE KEY'}-----';\n`
     });
     const { prompt, report } = generate(root);
-    for (const secret of [FAKE.aws, FAKE.github, 'MIIEvQIBADAN', 'hunter2']) assert.ok(!prompt.includes(secret), secret);
+    for (const secret of [FAKE.aws, FAKE.github, FAKE.openai, FAKE.slack, 'MIIEvQIBADAN', 'hunter2']) assert.ok(!prompt.includes(secret), secret);
     assert.ok(prompt.includes('${password}'));
     assert.ok(prompt.includes("const TAIL = '-----END"));
-    assert.deepStrictEqual(report.redacted.map(item => item.file).sort(), ['a.js', 'db.js', 'key.json']);
+    assert.deepStrictEqual(report.redacted.map(item => item.file).sort(), ['a.js', 'b.js', 'db.js', 'key.json']);
 });
 
 test('does not mistake a port for a password, and stays fast on long text', t => {
@@ -97,6 +100,19 @@ test('--keep takes names or paths and reports what matched nothing', t => {
     assert.deepStrictEqual(generate(root, { keep: ['bild'] }).report.unmatched.keep, ['bild']);
 });
 
+test('--keep reaches a folder inside a skipped one', t => {
+    const root = makeProject(t, {
+        '.gitignore': 'generated/\n', 'ok.js': '',
+        'node_modules/my-lib/a.js': '', 'node_modules/other/b.js': '',
+        'generated/api/c.js': '', 'generated/d.js': ''
+    });
+    const { files, prompt, report } = generate(root, { keep: ['node_modules/my-lib', 'generated/api', 'dist/none'] });
+    assert.deepStrictEqual(files, ['generated/api/c.js', 'node_modules/my-lib/a.js', 'ok.js']);
+    assert.ok(!prompt.includes('other') && !prompt.includes('d.js'));
+    assert.deepStrictEqual(report.gitignored, ['generated/']);
+    assert.deepStrictEqual(report.unmatched.keep, ['dist/none']);
+});
+
 test('reads common extensions in any case', t => {
     const names = ['a.mjs', 'b.cjs', 'C.JS', 'd.cs', 'e.c', 'Dockerfile', 'requirements.txt', 'f.kt'];
     const root = makeProject(t, Object.fromEntries([...names, 'notes.txt', 'img.png', 'x.constructor'].map(n => [n, 'x'])));
@@ -147,6 +163,10 @@ test('does not follow links', t => {
     const { files, report } = generate(root);
     assert.deepStrictEqual(files, ['a/f.js']);
     assert.deepStrictEqual(report.symlinks, ['a/loop']);
+
+    fs.mkdirSync(path.join(root, 'node_modules'));
+    for (const name of ['mine', 'other']) fs.symlinkSync(path.join(root, 'a'), path.join(root, 'node_modules', name), 'junction');
+    assert.deepStrictEqual(generate(root, { keep: 'node_modules/mine' }).report.symlinks, ['a/loop', 'node_modules/mine']);
 });
 
 test('--restrict and --include', async t => {

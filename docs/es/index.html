@@ -5,7 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Project Prompt Generator: tu proyecto entero en un solo prompt</title>
     <meta name="description" content="CLI sin dependencias que empaqueta un proyecto de código en un solo prompt Markdown para LLM. Se ejecuta en tu computadora y no envía nada a ningún sitio.">
+    <meta name="theme-color" content="#fbfaf6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e0d0c" media="(prefers-color-scheme: dark)">
+    <link rel="canonical" href="https://okzgn.github.io/project-prompt-gen-node-js/es/">
+    <link rel="alternate" hreflang="en" href="https://okzgn.github.io/project-prompt-gen-node-js/">
+    <link rel="alternate" hreflang="es" href="https://okzgn.github.io/project-prompt-gen-node-js/es/">
     <meta property="og:type" content="website">
+    <meta property="og:url" content="https://okzgn.github.io/project-prompt-gen-node-js/es/">
+    <meta property="og:image" content="https://okzgn.github.io/project-prompt-gen-node-js/assets/social.png">
+    <meta name="twitter:card" content="summary_large_image">
     <meta property="og:title" content="Project Prompt Generator">
     <meta property="og:description" content="Empaqueta un proyecto entero en un solo archivo de texto y pégalo en cualquier chat de IA.">
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -30,7 +38,7 @@
             <button class="icon-button js-only" type="button" data-theme-toggle data-auto="Tema: automático" data-light="Tema: claro" data-dark="Tema: oscuro">
                 <svg data-icon="auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path fill="currentColor" d="M12 3.5a8.5 8.5 0 0 0 0 17z"/></svg>
                 <svg data-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
-                <svg data-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 0 1 9.4 4 8.4 8.4 0 1 0 20 14.600z"/></svg>
+                <svg data-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 0 1 9.4 4 8.4 8.4 0 1 0 20 14.6z"/></svg>
             </button>
             <button class="search-button js-only" type="button" data-search-open aria-label="Buscar en la documentación">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
@@ -84,7 +92,7 @@
 <span style="--i:5"> </span>
 <span style="--i:6" class="hl-head">======= FILE: src/app.js =======</span>
 <span style="--i:7">```javascript</span>
-<span style="--i:8">const login = require('./modules/login/login');</span>
+<span style="--i:8">const login = require('./modules');</span>
 <span style="--i:9"> </span>
 <span style="--i:10">login('ana', 'secreto');</span>
 <span style="--i:11">```</span></pre>
@@ -93,7 +101,7 @@
                     <span class="chip two">login.js</span>
                     <span class="chip three">pay.js</span>
                     <span class="kept">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.500 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>
                         .env <b>se queda fuera</b>
                     </span>
                 </div>
@@ -116,23 +124,24 @@
 
             <div class="content">
                 <section id="quick-start">
-                    <p class="tab-label">01</p>
+                    <p class="tab-label" aria-hidden="true">01</p>
                     <h2>Inicio rápido</h2>
                     <p>Necesitas <a href="https://nodejs.org">Node.js</a> 14 o superior. No hay nada más que instalar.</p>
                     <ol class="steps">
-                        <li>
+                        <li data-keywords="instalar descargar usar">
                             <h3>Descárgalo y ejecútalo</h3>
 <pre class="code"><code>git clone https://github.com/okzgn/project-prompt-gen-node-js.git
 cd project-prompt-gen-node-js
 node index.js ../mi-app</code></pre>
                             <p>Cambia <code>../mi-app</code> por la carpeta de tu proyecto. El resultado se guarda en <code>_prompts/</code>.</p>
                         </li>
-                        <li>
-                            <h3>Úsalo desde cualquier lugar <span class="optional">opcional</span></h3>
+                        <li data-keywords="global comando instalar">
+                            <h3>Úsalo desde cualquier lugar <span class="optional">(opcional)</span></h3>
                             <pre class="code"><code>npm install -g .</code></pre>
-                            <p>Ejecútalo una sola vez, dentro de la carpeta clonada. Después, <code>project-prompt</code> funciona en cualquier carpeta. Los ejemplos de aquí lo usan, y <code>node index.js</code> hace lo mismo.</p>
+                            <p>Ejecútalo una sola vez, dentro de la carpeta clonada. Después, <code>project-prompt</code> funciona en cualquier carpeta. Conserva la carpeta clonada: el comando se ejecuta desde ella y se actualiza con <code>git pull</code>.</p>
+                            <p>Los ejemplos de aquí usan <code>project-prompt</code>; <code>node index.js</code> hace lo mismo.</p>
                         </li>
-                        <li>
+                        <li data-keywords="chatgpt claude gemini copilot">
                             <h3>Pégalo en tu chat</h3>
                             <p>Abre el archivo de <code>_prompts/</code> y cópialo completo. O cópialo sin abrirlo: guárdalo con un nombre fijo,</p>
                             <pre class="code"><code>project-prompt <span class="nw">--out=prompt.txt</span></code></pre>
@@ -161,8 +170,8 @@ node index.js ../mi-app</code></pre>
                     </ol>
                 </section>
 
-                <section id="output">
-                    <p class="tab-label">02</p>
+                <section id="output" data-keywords="salida resultado ejemplo formato">
+                    <p class="tab-label" aria-hidden="true">02</p>
                     <h2>Qué obtienes</h2>
                     <p>Un archivo de texto listo para pegar, siempre en el mismo orden.</p>
                     <ol class="parts">
@@ -172,7 +181,7 @@ node index.js ../mi-app</code></pre>
                         <li><b>Tus instrucciones</b> Tu pregunta, al final.</li>
                     </ol>
                     <figure class="sheet output">
-                        <figcaption><span>Salida de: project-prompt --instructions="Busca fallos de seguridad en el login"</span></figcaption>
+                        <figcaption><span>Salida de: project-prompt <span class="nw">--instructions=</span>"Busca fallos de seguridad en el login"</span></figcaption>
 <pre tabindex="0"><span class="hl-head">--- START OF PROJECT CONTEXT ---</span>
 
 PROJECT: "mi-app"
@@ -207,7 +216,7 @@ PROJECT: "mi-app"
 ================ FILE: src/app.js ================
 
 ```javascript
-const login = require('./modules/login/login');
+const login = require('./modules');
 
 login('ana', 'secreto');
 ```
@@ -221,8 +230,8 @@ Busca fallos de seguridad en el login</pre>
                     </figure>
                 </section>
 
-                <section id="recipes">
-                    <p class="tab-label">03</p>
+                <section id="recipes" data-keywords="ejemplos comandos">
+                    <p class="tab-label" aria-hidden="true">03</p>
                     <h2>Recetas</h2>
                     <p>Busca lo que quieres hacer y copia el comando.</p>
                     <div class="cards">
@@ -236,8 +245,8 @@ Busca fallos de seguridad en el login</pre>
                     </div>
                 </section>
 
-                <section id="filters">
-                    <p class="tab-label">04</p>
+                <section id="filters" data-keywords="incluir excluir">
+                    <p class="tab-label" aria-hidden="true">04</p>
                     <h2>Filtros de carpetas</h2>
                     <p>Elige qué código entra. El árbol siempre muestra todos los nombres. Pruébalo:</p>
                     <div class="filters" data-filters data-code-label="con código" data-name-label="solo el nombre">
@@ -262,17 +271,17 @@ Busca fallos de seguridad en el login</pre>
                 </section>
 
                 <section id="options">
-                    <p class="tab-label">05</p>
+                    <p class="tab-label" aria-hidden="true">05</p>
                     <h2>Todas las opciones</h2>
                     <p><code>project-prompt [carpeta] [opciones]</code>. Escribe <code>--nombre=valor</code> o <code>--nombre valor</code>.</p>
                     <table class="table">
                         <thead><tr><th>Opción</th><th>Qué hace</th></tr></thead>
                         <tbody>
                             <tr><td><code>--include=&lt;a,b&gt;</code></td><td>Solo el código de estas carpetas (o excepciones a <code>--restrict</code>).</td></tr>
-                            <tr><td><code>--restrict=&lt;a,b&gt;</code></td><td>Oculta el código dentro de estas carpetas.</td></tr>
+                            <tr data-keywords="excluir ignorar omitir ocultar"><td><code>--restrict=&lt;a,b&gt;</code></td><td>Oculta el código dentro de estas carpetas.</td></tr>
                             <tr><td><code>--instructions=&lt;texto&gt;</code></td><td>Añade texto al final del prompt.</td></tr>
                             <tr><td><code>--out=&lt;nombre&gt;</code></td><td>Nombre del archivo dentro de <code>_prompts/</code> (por defecto, con marca de tiempo).</td></tr>
-                            <tr><td><code>--write=false</code></td><td>Muestra el resultado en pantalla en vez de guardarlo.</td></tr>
+                            <tr data-keywords="terminal consola stdout"><td><code>--write=false</code></td><td>Muestra el resultado en pantalla en vez de guardarlo.</td></tr>
                             <tr><td><code>--keep=&lt;a,b&gt;</code></td><td>Lee carpetas que se omiten por defecto o por <code>.gitignore</code>.</td></tr>
                             <tr><td><code>--gitignore=false</code></td><td>No aplica el <code>.gitignore</code>.</td></tr>
                             <tr><td><code>--allow-secrets</code></td><td>Incluye los archivos secretos y no tacha nada.</td></tr>
@@ -284,27 +293,27 @@ Busca fallos de seguridad en el login</pre>
                 </section>
 
                 <section id="missing">
-                    <p class="tab-label">06</p>
+                    <p class="tab-label" aria-hidden="true">06</p>
                     <h2>¿Falta algo?</h2>
                     <p>Al terminar, la herramienta enumera lo que omitió a propósito. Los mensajes salen en inglés; búscalos aquí.</p>
                     <table class="table messages">
                         <thead><tr><th>Mensaje</th><th>Por qué</th><th>Para incluirlo</th></tr></thead>
                         <tbody>
                             <tr><td><code>Secret files excluded</code></td><td>Es un archivo pensado para guardar credenciales.</td><td><code>--allow-secrets</code></td></tr>
-                            <tr><td><code>Secrets redacted</code></td><td>Se reemplazó una clave o contraseña.</td><td><code>--allow-secrets</code></td></tr>
-                            <tr><td><code>Skipped by .gitignore</code></td><td>Tu <code>.gitignore</code> lo excluye.</td><td><code>--gitignore=false</code>, o <code>--keep=&lt;carpeta&gt;</code></td></tr>
-                            <tr><td><code>Skipped folders</code></td><td>Son dependencias, compilados o cachés.</td><td><code>--keep=&lt;carpeta&gt;</code></td></tr>
-                            <tr><td><code>Omitted for size</code></td><td>Supera los 100 KB o las 3.000 líneas.</td><td>No se puede: divide el archivo.</td></tr>
+                            <tr data-keywords="api token"><td><code>Secrets redacted</code></td><td>Se reemplazó una clave o contraseña.</td><td><code>--allow-secrets</code></td></tr>
+                            <tr data-keywords="ignorar ignorado"><td><code>Skipped by .gitignore</code></td><td>Tu <code>.gitignore</code> lo excluye.</td><td><code>--gitignore=false</code>, o <code>--keep=&lt;carpeta&gt;</code></td></tr>
+                            <tr><td><code>Skipped folders</code></td><td>Son dependencias, compilados o cachés.</td><td><code>--keep=&lt;carpeta&gt;</code>, o solo una parte: <code>--keep=dist/api</code></td></tr>
+                            <tr data-keywords="limite maximo tamaño grande"><td><code>Omitted for size</code></td><td>Supera los 100 KB o las 3000 líneas.</td><td>No se puede: divide el archivo.</td></tr>
                             <tr><td><code>Links not followed</code></td><td>Los enlaces nunca se siguen.</td><td>Ejecuta la herramienta sobre la carpeta real.</td></tr>
-                            <tr><td><code>matched no folder</code></td><td>El nombre está mal escrito, o la carpeta está dentro de una omitida.</td><td>Revisa el nombre, incluidas las mayúsculas.</td></tr>
+                            <tr><td><code>matched no folder</code></td><td>El nombre está mal escrito, o la carpeta está dentro de una omitida.</td><td>Revisa el nombre, incluidas las mayúsculas, o usa <code>--keep</code>.</td></tr>
                             <tr><td><code>no file content was included</code></td><td>Los filtros lo dejaron todo fuera, o ningún archivo es compatible.</td><td>Revisa los demás mensajes.</td></tr>
                             <tr><td><em>(ningún mensaje)</em></td><td>Ese tipo de archivo no se lee, o es de bloqueo o minificado.</td><td>Mira <a href="#files">qué se lee</a>.</td></tr>
                         </tbody>
                     </table>
                 </section>
 
-                <section id="safety">
-                    <p class="tab-label">07</p>
+                <section id="safety" data-keywords="secretos api tokens privacidad seguridad">
+                    <p class="tab-label" aria-hidden="true">07</p>
                     <h2>Antes de pegar</h2>
                     <p>La herramienta aplica tu <code>.gitignore</code> y omite los archivos de credenciales: <code>.env</code>, <code>credentials.json</code>, <code>secrets.yml</code>, claves de cuentas de servicio y similares. Las plantillas como <code>.env.example</code> se conservan.</p>
                     <p>Además, reemplaza con <code>[REDACTED …]</code> las claves que reconoce:</p>
@@ -318,7 +327,7 @@ Busca fallos de seguridad en el login</pre>
                         <li>OpenAI</li>
                         <li>Anthropic</li>
                         <li>npm</li>
-                        <li>Contraseñas dentro de URL</li>
+                        <li>Contraseñas dentro de una URL</li>
                     </ul>
                     <div class="callout">
                         <p><b>Es una red de seguridad, no una garantía.</b> Una contraseña escrita como texto normal en tu código no se detecta: lee el archivo antes de pegarlo.</p>
@@ -326,25 +335,25 @@ Busca fallos de seguridad en el login</pre>
                 </section>
 
                 <section id="files">
-                    <p class="tab-label">08</p>
+                    <p class="tab-label" aria-hidden="true">08</p>
                     <h2>Qué archivos se leen</h2>
                     <table class="table types">
                         <thead><tr><th>Tipo</th><th>Archivos</th></tr></thead>
                         <tbody>
-                            <tr><td>Web</td><td><code>.js</code> <code>.mjs</code> <code>.cjs</code> <code>.jsx</code> <code>.ts</code> <code>.mts</code> <code>.cts</code> <code>.tsx</code> <code>.html</code> <code>.hta</code> <code>.css</code> <code>.scss</code> <code>.sass</code> <code>.less</code> <code>.vue</code> <code>.svelte</code> <code>.astro</code></td></tr>
-                            <tr><td>Lenguajes</td><td><code>.py</code> <code>.rb</code> <code>.php</code> <code>.lua</code> <code>.java</code> <code>.kt</code> <code>.kts</code> <code>.scala</code> <code>.gradle</code> <code>.c</code> <code>.h</code> <code>.cpp</code> <code>.cc</code> <code>.hpp</code> <code>.cs</code> <code>.go</code> <code>.rs</code> <code>.swift</code> <code>.dart</code> <code>.zig</code> <code>.ex</code> <code>.exs</code> <code>.sol</code></td></tr>
-                            <tr><td>Scripts</td><td><code>.sh</code> <code>.ps1</code> <code>.bat</code> <code>.cmd</code> <code>.vbs</code></td></tr>
-                            <tr><td>Datos, configuración y documentos</td><td><code>.json</code> <code>.yaml</code> <code>.yml</code> <code>.toml</code> <code>.xml</code> <code>.md</code></td></tr>
-                            <tr><td>Bases de datos, API, infraestructura</td><td><code>.sql</code> <code>.prisma</code> <code>.graphql</code> <code>.gql</code> <code>.proto</code> <code>.tf</code></td></tr>
+                            <tr data-keywords="javascript typescript react node"><td>Web</td><td><code>.js</code> <code>.mjs</code> <code>.cjs</code> <code>.jsx</code> <code>.ts</code> <code>.mts</code> <code>.cts</code> <code>.tsx</code> <code>.html</code> <code>.hta</code> <code>.css</code> <code>.scss</code> <code>.sass</code> <code>.less</code> <code>.vue</code> <code>.svelte</code> <code>.astro</code></td></tr>
+                            <tr data-keywords="python ruby kotlin c++ c# csharp golang rust flutter elixir solidity"><td>Lenguajes</td><td><code>.py</code> <code>.rb</code> <code>.php</code> <code>.lua</code> <code>.java</code> <code>.kt</code> <code>.kts</code> <code>.scala</code> <code>.gradle</code> <code>.c</code> <code>.h</code> <code>.cpp</code> <code>.cc</code> <code>.hpp</code> <code>.cs</code> <code>.go</code> <code>.rs</code> <code>.swift</code> <code>.dart</code> <code>.zig</code> <code>.ex</code> <code>.exs</code> <code>.sol</code></td></tr>
+                            <tr data-keywords="bash shell powershell batch"><td>Scripts</td><td><code>.sh</code> <code>.ps1</code> <code>.bat</code> <code>.cmd</code> <code>.vbs</code></td></tr>
+                            <tr data-keywords="markdown"><td>Datos, configuración y documentos</td><td><code>.json</code> <code>.yaml</code> <code>.yml</code> <code>.toml</code> <code>.xml</code> <code>.md</code></td></tr>
+                            <tr data-keywords="terraform protobuf"><td>Bases de datos, API, infraestructura</td><td><code>.sql</code> <code>.prisma</code> <code>.graphql</code> <code>.gql</code> <code>.proto</code> <code>.tf</code></td></tr>
                             <tr><td>Por nombre</td><td><code>Dockerfile</code> <code>Containerfile</code> <code>Makefile</code> <code>CMakeLists.txt</code> <code>requirements.txt</code> <code>go.mod</code> <code>Gemfile</code> <code>Rakefile</code> <code>Jenkinsfile</code> <code>Procfile</code> y plantillas como <code>.env.example</code></td></tr>
                         </tbody>
                     </table>
                     <p>Quedan fuera: archivos de bloqueo y minificados (<code>.min.js</code>, <code>.min.css</code>), enlaces, carpetas de dependencias, compilados y cachés como <code>node_modules</code>, <code>vendor</code>, <code>dist</code>, <code>build</code>, <code>coverage</code>, <code>venv</code> y <code>.next</code> (<a href="https://github.com/okzgn/project-prompt-gen-node-js/blob/main/core/default_to_str.js">lista completa</a>), y lo que indique <code>.gitignore</code>.</p>
-                    <p>Los archivos binarios, y los de más de 100 KB o 3.000 líneas, muestran una nota en lugar de su contenido. Si empaquetas una subcarpeta, las reglas del repositorio siguen aplicando. No se lee el archivo global de exclusiones de Git.</p>
+                    <p data-keywords="imagenes limite maximo tamaño">Los archivos binarios, y los de más de 100 KB o 3000 líneas, muestran una nota en lugar de su contenido. Si empaquetas una subcarpeta, las reglas del repositorio siguen aplicando. No se lee el archivo global de exclusiones de Git.</p>
                 </section>
 
-                <section id="library">
-                    <p class="tab-label">09</p>
+                <section id="library" data-keywords="api modulo import biblioteca">
+                    <p class="tab-label" aria-hidden="true">09</p>
                     <h2>Usarlo desde tu código</h2>
                     <p>El mismo motor funciona como una función.</p>
 <pre class="code"><code>const { generateProjectPrompt } = require('./core/default_to_str');
@@ -354,14 +363,14 @@ const prompt = generateProjectPrompt(
     '../mi-app',              // carpeta
     ['login'],                // include
     ['modules'],              // restrict
-    [],                       // archivos extra que se leen aunque un filtro los omita
+    [],                       // archivos que se leen siempre
     { onReport: report =&gt; console.log(report) }
 );</code></pre>
                     <p>Opciones: <code>useGitignore</code> (por defecto <code>true</code>), <code>allowSecrets</code> (<code>false</code>), <code>keep</code> (nombres o rutas de carpetas) y <code>onReport</code>. Devuelve el prompt y no imprime nada.</p>
                 </section>
 
-                <section id="contribute">
-                    <p class="tab-label">10</p>
+                <section id="contribute" data-keywords="desarrollo">
+                    <p class="tab-label" aria-hidden="true">10</p>
                     <h2>Contribuir</h2>
                     <table class="table">
                         <thead><tr><th>Archivo</th><th>Qué hace</th></tr></thead>
@@ -395,11 +404,11 @@ const prompt = generateProjectPrompt(
     <dialog class="search" data-search-dialog aria-label="Buscar en la documentación">
         <form class="search-box" method="dialog">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-            <input type="search" placeholder="Buscar en docs…" aria-label="Buscar en docs" role="combobox" aria-expanded="true" aria-controls="results" autocomplete="off" spellcheck="false">
+            <input type="text" enterkeyhint="go" placeholder="Buscar en docs…" aria-label="Buscar en docs" role="combobox" aria-expanded="true" aria-controls="results" autocomplete="off" spellcheck="false">
             <button aria-label="Cerrar"><kbd>Esc</kbd></button>
         </form>
         <ul class="results" id="results" role="listbox" aria-label="Resultados"></ul>
-        <p class="search-empty" hidden>Sin resultados. Prueba con otra palabra.</p>
+        <p class="search-empty" role="status" data-text="Sin resultados. Prueba con otra palabra."></p>
         <p class="search-hint"><span><kbd>↑</kbd> <kbd>↓</kbd> moverse</span><span><kbd>↵</kbd> abrir</span><span><kbd>Esc</kbd> cerrar</span></p>
     </dialog>
 </body>

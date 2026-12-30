@@ -128,6 +128,16 @@ function polyline(coords, width) {
     return polygon(edge(1).concat(edge(-1).reverse()));
 }
 
+/** Where the lines p-q and a-b cross. */
+function meet(p, q, a, b) {
+    const dx = q[0] - p[0], dy = q[1] - p[1], ex = b[0] - a[0], ey = b[1] - a[1];
+    const t = ((a[0] - p[0]) * ey - (a[1] - p[1]) * ex) / (dx * ey - dy * ex);
+    return [p[0] + t * dx, p[1] + t * dy];
+}
+
+/** Half the length of the flat end of a slanted stroke. */
+const flatEnd = (x0, y0, x1, y1, v) => v * Math.hypot(x1 - x0, y1 - y0) / Math.abs(y1 - y0) / 2;
+
 const superellipse = (cx, cy, rx, ry) =>
     from(cx + rx, cy).v(cx, cy + ry).h(cx - rx, cy).v(cx, cy - ry).h(cx + rx, cy);
 
@@ -164,8 +174,20 @@ function design({ V, H }) {
             },
             /** A slanted stroke cut flat at both ends; x marks the middle of each end. */
             diag(xb, yb, xt, yt, v = V) {
-                const half = v * Math.hypot(xt - xb, yt - yb) / Math.abs(yt - yb) / 2;
+                const half = flatEnd(xb, yb, xt, yt, v);
                 g.poly([[xb - half, yb], [xt - half, yt], [xt + half, yt], [xb + half, yb]]);
+            },
+            /** The same, given by its bottom left and top right corners. */
+            span(x0, y0, x1, y1, v = V) {
+                let half = v / 2;
+                for (let i = 0; i < 9; i++) half = flatEnd(x0 + half, y0, x1 - half, y1, v);
+                g.diag(x0 + half, y0, x1 - half, y1, v);
+            },
+            /** A slanted stroke that leaves another one along the line a-b, towards "start", and ends flat at "end". */
+            branch(end, start, a, b, v = V) {
+                const half = flatEnd(...start, ...end, v);
+                const edge = side => meet([end[0] + side, end[1]], [start[0] + side, start[1]], a, b);
+                g.poly([[end[0] - half, end[1]], edge(-half), edge(half), [end[0] + half, end[1]]]);
             },
             line(coords, v = V) { outlines.push(polyline(coords, v)); },
             poly(coords) { outlines.push(polygon(coords)); },
@@ -202,13 +224,15 @@ function design({ V, H }) {
     const B = -OV + H / 2;         // centre line of the bottom of round shapes
     const CT = CAP + OV - H / 2;   // centre line of the top of round capitals
     const l = V / 2;               // centre line of a left side
+    // Height of a curved ending. It grows with the weight, or its inner edge would fold over itself.
+    const tip = n => n * Math.sqrt(V / 82);
 
     // Lower case
     const shoulder = (g, x0, x1, top = T) => g.stroke(from(x0, XH * 0.6).v(x0 + (x1 - x0) * 0.52, top).h(x1, XH * 0.58).line(x1, 0));
     let w = wide(440);
     glyph('a', w, R, F, g => {
         const r = g.w - l, bowl = XH * 0.54;
-        g.stroke(from(l + 14, T - 72).v(g.w * 0.52, T).h(r, T - 172).line(r, XH * 0.4));
+        g.stroke(from(l + 14, T - tip(72)).v(g.w * 0.52, T).h(r, T - 172).line(r, XH * 0.4));
         g.stem(g.w - V, 0, XH * 0.56);
         g.stroke(from(r, bowl).line(g.w * 0.48, bowl).h(l, (bowl + B) / 2).v(g.w * 0.45, B).h(r, B + (bowl - B) * 0.62));
     });
@@ -220,11 +244,11 @@ function design({ V, H }) {
     glyph('o', wide(486), R, R, g => g.ring(0, -OV, g.w, XH + OV));
     glyph('c', wide(434), R, R - 12, g => {
         const r = g.w - l + 6;
-        g.stroke(from(r, T - 84).v(g.w * 0.53, T).h(l, XH / 2).v(g.w * 0.53, B).h(r, B + 84));
+        g.stroke(from(r, T - tip(84)).v(g.w * 0.53, T).h(l, XH / 2).v(g.w * 0.53, B).h(r, B + tip(84)));
     });
     glyph('e', wide(462), R, R - 6, g => {
         const r = g.w - l, middle = XH / 2 + 8;
-        g.stroke(from(r, middle).v(g.w * 0.52, T).h(l, XH / 2).v(g.w * 0.53, B).h(r + 4, B + 80));
+        g.stroke(from(r, middle).v(g.w * 0.52, T).h(l, XH / 2).v(g.w * 0.53, B).h(r + 4, B + tip(80)));
         g.bar(l, r + l, middle);
     });
     glyph('f', wide(300), 26, 8, g => {
@@ -236,7 +260,7 @@ function design({ V, H }) {
         const r = g.w - l, low = DESC + H / 2;
         g.ring(0, -OV, g.w, XH + OV);
         g.stem(g.w - V, XH * 0.3, XH, 'r');
-        g.stroke(from(r, XH * 0.4).line(r, low + 130).v(g.w * 0.5, low).h(l + 30, low + 56));
+        g.stroke(from(r, XH * 0.4).line(r, low + 130).v(g.w * 0.5, low).h(l + 30, low + tip(70)));
     });
     w = wide(440);
     glyph('h', w, F, F - 4, g => { g.stem(0, 0, ASC, 'l'); shoulder(g, l, g.w - l); });
@@ -267,14 +291,17 @@ function design({ V, H }) {
         g.stroke(from(l, XH).line(l, H / 2 + 110).v(l + 96, H / 2));
         g.stem(0, XH * 0.8, ASC, 'l');
     });
+    const arms = (g, foot, top, knee, leg, v) => {
+        g.branch(top, foot, [l, 0], [l, CAP], v); // out of the stem
+        g.branch(leg, knee, foot, top, v);        // out of the arm
+    };
     glyph('k', wide(432), F, 22, g => {
         g.stem(0, 0, ASC, 'l');
-        g.diag(V * 0.55, XH * 0.27, g.w - V * 0.62, XH, V * 0.92);
-        g.diag(g.w - V * 0.55, 0, V + (g.w - V) * 0.2, XH * 0.52, V * 0.94);
+        arms(g, [V * 0.55, XH * 0.27], [g.w - V * 0.62, XH], [V + (g.w - V) * 0.2, XH * 0.52], [g.w - V * 0.55, 0], V * 0.93);
     });
     glyph('s', wide(398), R - 4, R - 4, g => {
         const r = g.w - l, middle = XH / 2, bend = (T - middle) * 0.52, c = g.w / 2;
-        g.stroke(from(r - 8, T - 74).v(c, T).h(l + 8, T - bend).v(c, middle).h(r, middle - bend).v(c, B).h(l, B + 74));
+        g.stroke(from(r - 8, T - tip(74)).v(c, T).h(l + 8, T - bend).v(c, middle).h(r, middle - bend).v(c, B).h(l, B + tip(74)));
     });
     glyph('t', wide(304), 26, 18, g => {
         const x = 40 + l;
@@ -305,7 +332,7 @@ function design({ V, H }) {
     glyph('z', wide(400), R - 6, R - 6, g => {
         g.bar(0, g.w, XH, 't', true);
         g.bar(0, g.w, 0, 'b');
-        g.diag(V * 0.66, H * 0.8, g.w - V * 0.66, XH - H * 0.8);
+        g.span(0, H, g.w, XH - H);
     });
 
     // Capitals
@@ -325,7 +352,7 @@ function design({ V, H }) {
         bowl(g, middle, H / 2, g.w - l, g.w * 0.52);
     });
     const round = (g, fromY, toY) => from(g.w - l, fromY).v(g.w * 0.53, CT).h(l, CAP / 2).v(g.w * 0.53, B).h(g.w - l, toY);
-    glyph('C', wide(566), R, R - 8, g => g.stroke(round(g, CT - 108, B + 108)));
+    glyph('C', wide(566), R, R - 8, g => g.stroke(round(g, CT - tip(108), B + tip(108))));
     glyph('D', wide(578), F, R, g => {
         g.stem(0, 0, CAP, 'l');
         bowl(g, CAP - H / 2, H / 2, g.w - l, g.w * 0.42);
@@ -342,7 +369,7 @@ function design({ V, H }) {
         g.bar(V * 0.7, g.w - 24, CAP * 0.46);
     });
     glyph('G', wide(598), R, F - 10, g => {
-        g.stroke(round(g, CT - 108, CAP * 0.44));
+        g.stroke(round(g, CT - tip(108), CAP * 0.44));
         g.bar(g.w * 0.52, g.w, CAP * 0.47, 't');
     });
     glyph('H', wide(552), F, F, g => {
@@ -357,8 +384,7 @@ function design({ V, H }) {
     });
     glyph('K', wide(522), F, 18, g => {
         g.stem(0, 0, CAP, 'l');
-        g.diag(V * 0.6, CAP * 0.28, g.w - V * 0.66, CAP);
-        g.diag(g.w - V * 0.56, 0, V + (g.w - V) * 0.22, CAP * 0.53);
+        arms(g, [V * 0.6, CAP * 0.28], [g.w - V * 0.66, CAP], [V + (g.w - V) * 0.22, CAP * 0.53], [g.w - V * 0.56, 0], V);
     });
     glyph('L', wide(414), F, 22, g => { g.stem(0, 0, CAP, 'l'); g.bar(l, g.w, 0, 'b'); });
     glyph('M', wide(684), F, F, g => {
@@ -370,12 +396,12 @@ function design({ V, H }) {
     glyph('N', wide(566), F, F, g => {
         g.stem(0, 0, CAP, 'l');
         g.stem(g.w - V, 0, CAP, 'r');
-        g.diag(g.w - V * 0.92, 0, V * 1.02, CAP);
+        g.diag(g.w - V * 0.92, 0, V * 1.1, CAP);
     });
     glyph('O', wide(646), R, R, g => g.ring(0, -OV, g.w, CAP + OV));
     glyph('Q', wide(646), R, R, g => {
         g.ring(0, -OV, g.w, CAP + OV);
-        g.diag(g.w - V * 0.45, -52, g.w * 0.56, CAP * 0.27);
+        g.line([[g.w * 0.57, CAP * 0.25], [g.w - V * 0.12, -56]]);
     });
     glyph('P', wide(486), F, R - 6, g => {
         g.stem(0, 0, CAP, 'l');
@@ -389,7 +415,7 @@ function design({ V, H }) {
     });
     glyph('S', wide(504), R - 2, R - 2, g => {
         const r = g.w - l, middle = CAP / 2 + 6, bend = (CT - middle) * 0.53, c = g.w / 2;
-        g.stroke(from(r - 10, CT - 96).v(c, CT).h(l + 12, CT - bend).v(c, middle).h(r, middle - bend).v(c, B).h(l, B + 96));
+        g.stroke(from(r - 10, CT - tip(96)).v(c, CT).h(l + 12, CT - bend).v(c, middle).h(r, middle - bend).v(c, B).h(l, B + tip(96)));
     });
     glyph('T', wide(506), 20, 20, g => { g.bar(0, g.w, CAP, 't', true); g.stem((g.w - V) / 2, 0, CAP - H / 2); });
     glyph('U', wide(556), F - 4, F - 4, g => {
@@ -413,14 +439,14 @@ function design({ V, H }) {
         g.diag(g.w - V * 0.58, 0, V * 0.62, CAP);
     });
     glyph('Y', wide(564), 12, 12, g => {
-        g.diag(g.w / 2 - V * 0.08, CAP * 0.42, V * 0.58, CAP);
-        g.diag(g.w / 2 + V * 0.08, CAP * 0.42, g.w - V * 0.58, CAP);
-        g.stem((g.w - V) / 2, 0, CAP * 0.48);
+        const c = g.w / 2;
+        g.stem(c - l, 0, CAP * 0.48);
+        for (const side of [-1, 1]) g.branch([c + side * (c - V * 0.58), CAP], [c + side * V * 0.08, CAP * 0.42], [c, 0], [c, CAP]);
     });
     glyph('Z', wide(496), R - 2, R - 2, g => {
         g.bar(0, g.w, CAP, 't', true);
         g.bar(0, g.w, 0, 'b');
-        g.diag(V * 0.68, H * 0.8, g.w - V * 0.68, CAP - H * 0.8);
+        g.span(0, H, g.w, CAP - H);
     });
 
     // Figures, all the same advance
@@ -428,41 +454,43 @@ function design({ V, H }) {
     const digit = (char, width, draw) => glyph(char, width, (figure - width) / 2, (figure - width) / 2, draw);
     digit('0', wide(500), g => g.ring(0, -OV, g.w, CAP + OV));
     digit('1', wide(400), g => {
-        const x = g.w * 0.62 - l;
+        // The flag rises to the corner of the stem and ends inside it.
+        const x = g.w * 0.62 - l, end = -16, inside = x + V * 0.3, slant = 0.68;
+        const length = Math.hypot(1, slant), top = CAP - (x - end) * slant;
         g.stem(x, 0, CAP, 'r');
-        g.line([[10, CAP * 0.71], [x + V * 0.55, CAP - H * 0.55]], H);
+        g.poly([[end, top], [x, CAP], [inside, CAP], [inside, CAP + (inside - x) * slant - H * length], [end + H * slant / length, top - H / length]]);
         g.bar(g.w * 0.16, g.w, 0, 'b');
     });
     digit('2', wide(478), g => {
         g.stroke(from(l + 4, CT - 112).v(g.w * 0.52, CT).h(g.w - l - 6, CT - 158)
-            .curve(g.w - l - 6, CT - 300, V * 1.15, H / 2 + 165, V * 0.82, H / 2));
+            .curve(g.w - l - 6, CT - 300, V * 0.9, H / 2 + 165, V * 0.55, H / 2));
         g.bar(0, g.w, 0, 'b');
     });
     digit('3', wide(478), g => {
         const middle = CAP * 0.52;
-        g.stroke(from(l + 10, CT - 92).v(g.w * 0.5, CT).h(g.w - l - 18, (CT + middle) / 2).v(g.w * 0.46, middle));
-        g.stroke(from(g.w * 0.46, middle).h(g.w - l, (middle + B) / 2).v(g.w * 0.49, B).h(l, B + 92));
+        g.stroke(from(l + 10, CT - tip(92)).v(g.w * 0.5, CT).h(g.w - l - 18, (CT + middle) / 2).v(g.w * 0.46, middle));
+        g.stroke(from(g.w * 0.46, middle).h(g.w - l, (middle + B) / 2).v(g.w * 0.49, B).h(l, B + tip(92)));
         g.bar(g.w * 0.28, g.w * 0.48, middle);
     });
     digit('4', wide(522), g => {
-        const x = g.w * 0.86 - V;
-        g.diag(V * 0.66, CAP * 0.27, x + V * 0.42, CAP, V * 0.9);
-        g.bar(0, g.w, CAP * 0.27);
+        const x = g.w * 0.86 - V, y = CAP * 0.27;
+        g.span(0, y + H / 2, x + V - FOLD, CAP, V * 0.9);
+        g.bar(0, g.w, y);
         g.stem(x, 0, CAP, 'r');
     });
     digit('5', wide(478), g => {
         const middle = CAP * 0.57;
-        g.bar(V * 0.6, g.w - 20, CAP, 't');
+        g.bar(V * 0.7, g.w - 20, CAP, 't');
         g.stem(V * 0.16, middle - H / 2, CAP, 'l');
-        g.stroke(from(V * 0.8, middle).line(g.w * 0.5, middle).h(g.w - l, (middle + B) / 2).v(g.w * 0.48, B).h(l, B + 90));
+        g.stroke(from(V * 0.8, middle).line(g.w * 0.5, middle).h(g.w - l, (middle + B) / 2).v(g.w * 0.48, B).h(l, B + tip(90)));
     });
     digit('6', wide(500), g => {
         g.ring(0, -OV, g.w, CAP * 0.63);
-        g.stroke(from(g.w - l - 16, CT - 70).v(g.w * 0.53, CT).h(l, CAP * 0.45).line(l, CAP * 0.3));
+        g.stroke(from(g.w - l - 16, CT - tip(74)).v(g.w * 0.53, CT).h(l, CAP * 0.45).line(l, CAP * 0.3));
     });
     digit('7', wide(462), g => {
-        g.bar(0, g.w, CAP, 't', true);
-        g.diag(g.w * 0.3, 0, g.w - V * 0.66, CAP - H * 0.6);
+        g.bar(0, g.w * 0.9, CAP, 't', true);
+        g.span(g.w * 0.2, 0, g.w, CAP);
     });
     digit('8', wide(500), g => {
         g.ring(g.w * 0.05, CAP * 0.47, g.w * 0.95, CAP + OV);
@@ -470,7 +498,7 @@ function design({ V, H }) {
     });
     digit('9', wide(500), g => {
         g.ring(0, CAP * 0.37, g.w, CAP + OV);
-        g.stroke(from(l + 16, B + 70).v(g.w * 0.47, B).h(g.w - l, CAP * 0.55).line(g.w - l, CAP * 0.7));
+        g.stroke(from(l + 16, B + tip(74)).v(g.w * 0.47, B).h(g.w - l, CAP * 0.55).line(g.w - l, CAP * 0.7));
     });
 
     // Punctuation and symbols
@@ -489,7 +517,7 @@ function design({ V, H }) {
     derive('¡', '!', 'turn');
     glyph('?', wide(420), 32, 36, g => {
         const x = g.w * 0.52 - 62;
-        g.stroke(from(l + 4, CT - 96).v(g.w * 0.52, CT).h(g.w - l, CT - 160).v(g.w * 0.52, CAP * 0.47).h(x, CAP * 0.36).line(x, CAP * 0.28));
+        g.stroke(from(l + 4, CT - tip(96)).v(g.w * 0.52, CT).h(g.w - l, CT - 160).v(g.w * 0.52, CAP * 0.47).h(x, CAP * 0.36).line(x, CAP * 0.28));
         g.dot(x, DOT / 2);
     });
     derive('¿', '?', 'turn');
@@ -564,7 +592,7 @@ function design({ V, H }) {
     });
     glyph('$', wide(480), 40, 40, g => {
         const r = g.w - l, middle = CAP / 2 + 4, bend = (CAP - H - middle) * 0.56, c = g.w / 2, top = CAP - H / 2, s = V * 0.8;
-        g.stroke(from(r - 6, top - 88).v(c, top).h(l + 10, top - bend).v(c, middle).h(r, middle - bend).v(c, H / 2).h(l, H / 2 + 88));
+        g.stroke(from(r - 6, top - tip(88)).v(c, top).h(l + 10, top - bend).v(c, middle).h(r, middle - bend).v(c, H / 2).h(l, H / 2 + tip(88)));
         g.stem(c - s / 2, CAP - H, CAP + 92, null, s);
         g.stem(c - s / 2, -92, H, null, s);
     });
@@ -585,7 +613,12 @@ function design({ V, H }) {
         g.ring(g.w * 0.28, CAP * 0.15, x, CAP * 0.63, { v, h });
         g.stem(x - v, CAP * 0.15, CAP * 0.63, null, v);
         g.stroke(from(x - v / 2, CAP * 0.3).v(g.w * 0.76, CAP * 0.14).h(g.w - v / 2, CAP * 0.42)
-            .v(g.w * 0.51, CAP * 0.92).h(v / 2, CAP * 0.36).v(g.w * 0.52, -CAP * 0.17).h(g.w * 0.78, -CAP * 0.1), { v, h });
+            .v(g.w * 0.51, CAP * 0.92).h(v / 2, CAP * 0.36).v(g.w * 0.52, -CAP * 0.17).h(g.w * 0.78, -CAP * 0.17 + tip(64)), { v, h });
+    });
+    glyph('©', wide(740), 40, 40, g => {
+        const s = { v: V * 0.66, h: H * 0.66 }, x = g.w / 2, y = CAP / 2, r = CAP * 0.2;
+        g.ring(0, -OV, g.w, CAP + OV, s);
+        g.stroke(from(x + r, y + r - tip(54)).v(x, y + r).h(x - r, y).v(x, y - r).h(x + r, y - r + tip(54)), s);
     });
     glyph('•', 200, 70, 70, g => g.disc(100, XH * 0.52, 100));
     glyph('·', DOT * 0.9, F, F, g => g.disc(DOT * 0.45, XH * 0.52, DOT * 0.45));
@@ -771,7 +804,7 @@ function buildFont({ style, weight, V, H }) {
             u16(4, Math.round(widths.reduce((a, b) => a + b, 0) / widths.length), weight, 5, 0),
             u16(650, 600, 0, 75, 650, 600, 0, 350, 50, 300, 0x0800),
             Buffer.from([2, 11, bold ? 8 : 5, 2, 2, 2, 2, 2, 2, 4]),
-            u32(0x80000003, 0x20, 0, 0), Buffer.from('OKZG'),
+            u32(0x80000007, 0x8020, 0, 0), Buffer.from('OKZG'),
             u16(bold ? 0x20 : 0x40, 32, Math.min(0xFFFF, chars[chars.length - 1].codePointAt(0))),
             u16(900, -280, 0, 960, 300), u32(1, 0), u16(XH, CAP, 0, 32, 2)
         ]),

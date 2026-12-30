@@ -22,7 +22,7 @@ Change `../my-app` to your project folder. The result is saved in `_prompts/`: o
 npm install -g .
 ```
 
-Now `project-prompt` works in any folder. The examples below use it; `node index.js` does the same.
+Now `project-prompt` works in any folder. Keep the cloned folder: the command runs from it, and `git pull` updates it. The examples below use `project-prompt`; `node index.js` does the same.
 
 **Copy without opening the file.** Save it with a fixed name (`--out=prompt.txt`), then:
 
@@ -66,10 +66,10 @@ After each run, the tool lists what it skipped on purpose. Find the message here
 | `Secret files excluded` | The file is made to hold credentials. | `--allow-secrets` |
 | `Secrets redacted` | A key or password was replaced. | `--allow-secrets` |
 | `Skipped by .gitignore` | Your `.gitignore` excludes it. | `--gitignore=false`, or `--keep=<folder>` |
-| `Skipped folders` | Dependencies, build output or caches. | `--keep=<folder>` |
+| `Skipped folders` | Dependencies, build output or caches. | `--keep=<folder>`, or just a part: `--keep=dist/api` |
 | `Omitted for size` | Over 100 KB or 3,000 lines. | Not possible: split the file. |
 | `Links not followed` | Links are never followed. | Run the tool on the real folder. |
-| `matched no folder` | Misspelled, or inside a skipped folder. | Check the name, including capitals. |
+| `matched no folder` | Misspelled, or inside a skipped folder. | Check the name, including capitals, or use `--keep`. |
 | `no file content was included` | The filters left everything out, or no file type is supported. | Check the other messages. |
 | *(no message)* | That file type is not read, or it is a lock or minified file. | See the list of types below. |
 
@@ -142,7 +142,7 @@ const prompt = generateProjectPrompt(
     '../my-app',              // folder
     ['login'],                // include
     ['modules'],              // restrict
-    [],                       // extra files to read, even if a filter would skip them
+    [],                       // files to always read
     { onReport: report => console.log(report) }
 );
 ```

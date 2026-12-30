@@ -22,7 +22,7 @@ Cambia `../mi-app` por la carpeta de tu proyecto. El resultado se guarda en `_pr
 npm install -g .
 ```
 
-Ahora `project-prompt` funciona en cualquier carpeta. Los ejemplos de abajo lo usan; `node index.js` hace lo mismo.
+Ahora `project-prompt` funciona en cualquier carpeta. Conserva la carpeta clonada: el comando se ejecuta desde ella y se actualiza con `git pull`. Los ejemplos de abajo usan `project-prompt`; `node index.js` hace lo mismo.
 
 **Cópialo sin abrir el archivo.** Guárdalo con un nombre fijo (`--out=prompt.txt`) y luego:
 
@@ -66,10 +66,10 @@ Al terminar, la herramienta enumera lo que omitió a propósito. Los mensajes sa
 | `Secret files excluded` | Es un archivo pensado para guardar credenciales. | `--allow-secrets` |
 | `Secrets redacted` | Se reemplazó una clave o contraseña. | `--allow-secrets` |
 | `Skipped by .gitignore` | Tu `.gitignore` lo excluye. | `--gitignore=false`, o `--keep=<carpeta>` |
-| `Skipped folders` | Son dependencias, compilados o cachés. | `--keep=<carpeta>` |
-| `Omitted for size` | Supera los 100 KB o las 3.000 líneas. | No se puede: divide el archivo. |
+| `Skipped folders` | Son dependencias, compilados o cachés. | `--keep=<carpeta>`, o solo una parte: `--keep=dist/api` |
+| `Omitted for size` | Supera los 100 KB o las 3000 líneas. | No se puede: divide el archivo. |
 | `Links not followed` | Los enlaces nunca se siguen. | Ejecuta la herramienta sobre la carpeta real. |
-| `matched no folder` | El nombre está mal escrito, o la carpeta está dentro de una omitida. | Revisa el nombre, incluidas las mayúsculas. |
+| `matched no folder` | El nombre está mal escrito, o la carpeta está dentro de una omitida. | Revisa el nombre, incluidas las mayúsculas, o usa `--keep`. |
 | `no file content was included` | Los filtros lo dejaron todo fuera, o ningún archivo es compatible. | Revisa los demás mensajes. |
 | *(ningún mensaje)* | Ese tipo de archivo no se lee, o es de bloqueo o minificado. | Mira la lista de tipos más abajo. |
 
@@ -111,7 +111,7 @@ src/
 
 ## 🔒 Antes de pegar
 
-La herramienta aplica tu `.gitignore`, omite los archivos de credenciales (`.env`, `credentials.json`, `secrets.yml`, claves de cuentas de servicio…) y reemplaza con `[REDACTED …]` las claves que reconoce: claves privadas, ID de claves de acceso de AWS (no las claves secretas), claves de GitHub, Google, Slack, Stripe (producción), OpenAI, Anthropic y npm, y contraseñas dentro de URL. Las plantillas como `.env.example` se conservan.
+La herramienta aplica tu `.gitignore`, omite los archivos de credenciales (`.env`, `credentials.json`, `secrets.yml`, claves de cuentas de servicio…) y reemplaza con `[REDACTED …]` las claves que reconoce: claves privadas, ID de claves de acceso de AWS (no las claves secretas), claves de GitHub, Google, Slack, Stripe (producción), OpenAI, Anthropic y npm, y contraseñas dentro de una URL. Las plantillas como `.env.example` se conservan.
 
 **Es una red de seguridad, no una garantía.** Una contraseña escrita como texto normal en tu código no se detecta: lee el archivo antes de pegarlo.
 
@@ -127,7 +127,7 @@ La herramienta aplica tu `.gitignore`, omite los archivos de credenciales (`.env
 | Bases de datos, API, infraestructura | `.sql` `.prisma` `.graphql` `.gql` `.proto` `.tf` |
 | Por nombre | `Dockerfile` `Containerfile` `Makefile` `CMakeLists.txt` `requirements.txt` `go.mod` `Gemfile` `Rakefile` `Jenkinsfile` `Procfile` y plantillas como `.env.example` |
 
-Quedan fuera: archivos de bloqueo y minificados (`.min.js`, `.min.css`), enlaces, carpetas de dependencias, compilados y cachés como `node_modules`, `vendor`, `dist`, `build`, `coverage`, `venv` y `.next` ([lista completa](core/default_to_str.js)), y lo que indique `.gitignore`. Los archivos binarios, y los de más de 100 KB o 3.000 líneas, muestran una nota en lugar de su contenido. Si empaquetas una subcarpeta, las reglas del repositorio siguen aplicando. No se lee el archivo global de exclusiones de Git.
+Quedan fuera: archivos de bloqueo y minificados (`.min.js`, `.min.css`), enlaces, carpetas de dependencias, compilados y cachés como `node_modules`, `vendor`, `dist`, `build`, `coverage`, `venv` y `.next` ([lista completa](core/default_to_str.js)), y lo que indique `.gitignore`. Los archivos binarios, y los de más de 100 KB o 3000 líneas, muestran una nota en lugar de su contenido. Si empaquetas una subcarpeta, las reglas del repositorio siguen aplicando. No se lee el archivo global de exclusiones de Git.
 
 </details>
 
@@ -142,7 +142,7 @@ const prompt = generateProjectPrompt(
     '../mi-app',              // carpeta
     ['login'],                // include
     ['modules'],              // restrict
-    [],                       // archivos extra que se leen aunque un filtro los omita
+    [],                       // archivos que se leen siempre
     { onReport: report => console.log(report) }
 );
 ```

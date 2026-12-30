@@ -74,7 +74,7 @@ function parseArgs(argv) {
 
         const match = /^--([^=]+)(?:=([\s\S]*))?$/.exec(token);
         if (!match) {
-            if (token.startsWith('-') || args.target !== undefined) throw new UsageError(`Unexpected argument "${token}".`);
+            if (!token || token.startsWith('-') || args.target !== undefined) throw new UsageError(`Unexpected argument "${token}".`);
             args.target = token;
             continue;
         }
@@ -89,7 +89,7 @@ function parseArgs(argv) {
             if (value !== undefined && !/^(true|false)$/i.test(value)) throw new UsageError(`--${name} accepts only true or false.`);
             args[name] = value === undefined || value.toLowerCase() === 'true';
         } else if (OPTIONS[name] === 'list') {
-            // PowerShell turns "--include a,b" into separate arguments, so take all of them.
+            // The shell splits "--include a, b" into separate arguments, so take all of them.
             const values = inline === undefined ? [] : [inline];
             while (inline === undefined && i + 1 < argv.length && !argv[i + 1].startsWith('-')) values.push(argv[++i]);
             const items = values.join(',').split(',').map(item => item.trim()).filter(Boolean);
@@ -104,6 +104,20 @@ function parseArgs(argv) {
         }
     }
     return args;
+}
+
+/**
+ * In PowerShell, the launcher that npm installs turns "--include=a,b" into "--include=a b".
+ * So a name with spaces that matched no folder is read as several names.
+ */
+function splitJoinedNames(args, unmatched) {
+    let changed = false;
+    for (const [option, missing] of Object.entries(unmatched)) {
+        if (!missing.some(name => name.includes(' '))) continue;
+        args[option] = args[option].flatMap(name => missing.includes(name) ? name.split(/ +/) : name);
+        changed = true;
+    }
+    return changed;
 }
 
 /** Keeps the name as written, replacing only what a file system cannot store. */
@@ -154,12 +168,14 @@ function main() {
     const fileName = writeFile ? toFileName(args.out || `project_prompt_${Date.now()}.txt`) : null;
 
     let report;
-    const prompt = generateProjectPrompt(args.instructions, args.target || './', args.include, args.restrict, [], {
+    const pack = () => generateProjectPrompt(args.instructions, args.target || './', args.include, args.restrict, [], {
         useGitignore: args.gitignore !== false,
         allowSecrets: args['allow-secrets'] === true,
         keep: args.keep,
         onReport: result => { report = result; }
     });
+    let prompt = pack();
+    if (splitJoinedNames(args, report.unmatched)) prompt = pack();
     printReport(report);
 
     if (!writeFile) return void process.stdout.write(prompt);

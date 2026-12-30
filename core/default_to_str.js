@@ -62,9 +62,12 @@ function languageOf(name) {
 /** A plain name matches any folder with that name; a path matches from the root. */
 function toPatterns(list) {
     return [].concat(list || [])
-        .map(item => String(item).trim().replace(/\\/g, '/').replace(/^(\.\/)+/, '').replace(/^\/+|\/+$/g, ''))
-        .filter(Boolean)
-        .map(value => ({ value, isPath: value.includes('/'), hit: false }));
+        .map(item => {
+            const given = String(item).trim();
+            const value = given.replace(/\\/g, '/').replace(/^(\.\/)+/, '').replace(/^\/+|\/+$/g, '');
+            return { given, value, isPath: value.includes('/'), hit: false };
+        })
+        .filter(pattern => pattern.value);
 }
 
 function matches(patterns, name, relativePath) {
@@ -89,8 +92,11 @@ function filterNote(include, restrict) {
 
 // --- SCAN ---
 
-/** Walks the project once, so the tree and the file contents always agree. */
-function scan(dir, relativeDir, layers, ctx) {
+/**
+ * Walks the project once, so the tree and the file contents always agree.
+ * onlyKept: inside a skipped folder, crossed just to reach the --keep folders in it.
+ */
+function scan(dir, relativeDir, layers, ctx, onlyKept = false) {
     let names;
     try {
         names = fs.readdirSync(dir);
@@ -115,7 +121,9 @@ function scan(dir, relativeDir, layers, ctx) {
 
         // Links are never followed: they can loop or point outside the project.
         if (stat.isSymbolicLink()) {
-            if (!IGNORED_DIRS.has(name) && !isIgnored(layers, ctx.gitBase + rel, name, false)) ctx.report.symlinks.push(rel);
+            const asked = matches(ctx.keep, name, rel);
+            const skipped = onlyKept || IGNORED_DIRS.has(name) || isIgnored(layers, ctx.gitBase + rel, name, false);
+            if (asked || !skipped) ctx.report.symlinks.push(rel);
             continue;
         }
 
@@ -123,21 +131,26 @@ function scan(dir, relativeDir, layers, ctx) {
         if (!isDir && !stat.isFile()) continue;
 
         const kept = isDir && matches(ctx.keep, name, rel);
-        if (isDir && !kept && IGNORED_DIRS.has(name)) {
-            if (!QUIET_DIRS.has(name)) ctx.report.skippedDirs.push(rel);
-            continue;
+        let skipped = onlyKept && !kept;
+        if (!kept && !skipped) {
+            if (isDir && IGNORED_DIRS.has(name)) {
+                skipped = true;
+                if (!QUIET_DIRS.has(name)) ctx.report.skippedDirs.push(rel);
+            } else if (isIgnored(layers, ctx.gitBase + rel, name, isDir)) {
+                skipped = true;
+                ctx.report.gitignored.push(isDir ? `${rel}/` : rel);
+            }
         }
-        if (!kept && isIgnored(layers, ctx.gitBase + rel, name, isDir)) {
-            ctx.report.gitignored.push(isDir ? `${rel}/` : rel);
-            continue;
-        }
+        const leadsToKept = isDir && ctx.keep.some(pattern => pattern.value.startsWith(`${rel}/`));
+        if (skipped && !leadsToKept) continue;
 
         if (isDir) {
+            const children = scan(fullPath, rel, layers, ctx, skipped);
+            if (skipped && !children.length) continue;
             nodes.push({
-                isDir, name, rel,
+                isDir, name, rel, children,
                 restricted: matches(ctx.restrict, name, rel),
-                included: matches(ctx.include, name, rel),
-                children: scan(fullPath, rel, layers, ctx)
+                included: matches(ctx.include, name, rel)
             });
         } else if (!ctx.allowSecrets && isSecretFile(name)) {
             ctx.report.secretFiles.push(rel);
@@ -164,7 +177,7 @@ function renderTree(nodes, prefix = '') {
 function decode(buffer) {
     if (buffer[0] === 0xFF && buffer[1] === 0xFE) return buffer.toString('utf16le', 2);
     if (buffer[0] === 0xFE && buffer[1] === 0xFF && buffer.length % 2 === 0) {
-        return Buffer.from(buffer.slice(2)).swap16().toString('utf16le');
+        return Buffer.from(buffer.subarray(2)).swap16().toString('utf16le');
     }
     const text = buffer.toString('utf8');
     return text.includes('\u0000') ? null : text.replace(/^\uFEFF/, '');
@@ -328,7 +341,7 @@ function generateProjectPrompt(instructions = '', rootPath = './', folderToInclu
     prompt += `\n--- END OF PROJECT CONTEXT ---\n\n`;
     if (instructions) prompt += `${instructions}\n`;
 
-    const unmatched = patterns => patterns.filter(pattern => !pattern.hit).map(pattern => pattern.value);
+    const unmatched = patterns => patterns.filter(pattern => !pattern.hit).map(pattern => pattern.given);
     ctx.report.unmatched = { include: unmatched(ctx.include), restrict: unmatched(ctx.restrict), keep: unmatched(ctx.keep) };
     if (options.onReport) options.onReport(ctx.report);
 

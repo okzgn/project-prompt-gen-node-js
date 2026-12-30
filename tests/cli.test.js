@@ -40,6 +40,15 @@ test('accepts "--key value" and lists split by the shell', t => {
     assert.deepStrictEqual(includedFiles(spaced.stdout), ['login/l.js', 'user/u.js']);
 });
 
+test('reads lists joined with spaces by the PowerShell launcher of npm', t => {
+    const root = makeProject(t, { ...FILES, 'my docs/d.js': 'd' });
+    const files = (...args) => includedFiles(run(root, '--write=false', ...args).stdout);
+    assert.deepStrictEqual(files('--include=login user'), ['login/l.js', 'user/u.js']);
+    assert.deepStrictEqual(files('--restrict', 'login user'), ['a.js', 'app/b.js', 'my docs/d.js']);
+    assert.deepStrictEqual(files('--include=my docs'), ['my docs/d.js'], 'a real name with spaces wins');
+    assert.match(run(root, '--write=false', '--include=login usr').stderr, /--include matched no folder: usr/);
+});
+
 test('takes the folder on its own, only once', t => {
     const root = makeProject(t, FILES);
     const result = run(path.dirname(root), root, '--write=false', '--include=login');
@@ -72,7 +81,7 @@ test('--help and --version write nothing', t => {
 test('rejects bad arguments without a stack trace', t => {
     const root = makeProject(t, FILES);
     const cases = [
-        ['--taget=x'], ['-x'], ['--target'], ['--include'], ['--out'], ['--out=..'],
+        ['--taget=x'], ['-x'], [''], ['--target'], ['--include'], ['--out'], ['--out=..'],
         ['--instructions'], ['--write=maybe'], ['--target=nope'], ['--target=a.js']
     ];
     for (const args of cases) {

@@ -6,45 +6,48 @@
     const $ = (selector, scope = document) => scope.querySelector(selector);
     const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
     const create = (tag, properties) => Object.assign(document.createElement(tag), properties);
-    const announce = $('[data-status]');
+    const announce = text => { $('[data-status]').textContent = text; };
+    const sections = $$('.content > section');
 
-    // --- Theme: system, light, dark ---
+    // --- Theme: automatic, light, dark ---
     const toggle = $('[data-theme-toggle]');
     const MODES = ['auto', 'light', 'dark'];
-    function setTheme(mode) {
+    const currentMode = () => root.dataset.theme || 'auto';
+    function showTheme() {
+        toggle.title = toggle.dataset[currentMode()];
+        toggle.setAttribute('aria-label', toggle.title);
+        // Phones paint the browser bar in this colour.
+        for (const meta of $$('meta[name="theme-color"]')) meta.content = getComputedStyle(document.body).backgroundColor;
+    }
+    showTheme();
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', showTheme);
+    toggle.addEventListener('click', () => {
+        const mode = MODES[(MODES.indexOf(currentMode()) + 1) % MODES.length];
         if (mode === 'auto') delete root.dataset.theme;
         else root.dataset.theme = mode;
-        try {
-            if (mode === 'auto') localStorage.removeItem('theme');
-            else localStorage.setItem('theme', mode);
-        } catch (e) { /* storage is blocked: the choice lasts until the page closes */ }
-        toggle.dataset.mode = mode;
-        toggle.title = toggle.dataset[mode];
-        toggle.setAttribute('aria-label', toggle.dataset[mode]);
-    }
-    setTheme(root.dataset.theme || 'auto');
-    toggle.addEventListener('click', () => {
-        setTheme(MODES[(MODES.indexOf(toggle.dataset.mode) + 1) % MODES.length]);
-        announce.textContent = toggle.title;
+        try { localStorage.setItem('theme', mode); } catch (e) { /* storage is blocked: the choice lasts until the page closes */ }
+        showTheme();
+        announce(toggle.title);
     });
 
     // --- Search index: built from the page before buttons are added to it ---
     const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    const clean = element => element.textContent.replace(/\s+/g, ' ').trim();
-    const UNITS = 'h2, .card, .steps > li, .parts > li, li, tbody tr, p:not(.tab-label)';
+    const textOf = nodes => nodes.map(node => node.textContent).join(' ').replace(/\s+/g, ' ').trim();
     const index = [];
-    for (const section of $$('.content > section')) {
-        const heading = clean($('h2', section));
-        for (const element of $$(UNITS, section)) {
-            if (element.parentElement.closest('.card, li, tr, .filters > pre')) continue;
-            const title = element.matches('h2') ? heading
-                : element.matches('tr') ? clean(element.cells[0])
-                    : $('h3, b', element) ? clean($('h3, b', element)) : heading;
-            const body = element.matches('h2') ? clean(element.nextElementSibling || element)
-                : element.matches('tr') ? $$('td', element).slice(1).map(clean).join(' · ')
-                    : $('h3', element) ? $$('p, pre, div', element).filter(node => node.parentElement === element).map(clean).join(' ') || clean(element)
-                        : clean(element);
-            index.push({ section: section.id, heading, title, body, element: element.matches('h2') ? section : element });
+    for (const section of sections) {
+        const heading = $('h2', section);
+        const intro = $('h2 + p', section);
+        // data-keywords holds words people search for that the text does not say.
+        const add = (element, title, body) => {
+            const entry = { section, element, heading: textOf([heading]), title: title ? textOf([title]) : '', body: textOf(body) };
+            entry.keys = [entry.title, entry.heading, `${entry.body} ${element.dataset.keywords || ''}`].map(normalize);
+            index.push(entry);
+        };
+        add(section, heading, intro ? [intro] : []);
+        for (const element of $$('.card, li, tbody tr, pre, p:not(.tab-label)', section)) {
+            if (element === intro || element.parentElement.closest('.card, li, .filters')) continue;
+            const title = element.cells ? element.cells[0] : $('h3, b', element);
+            add(element, title, [...(element.cells || element.childNodes)].filter(node => node !== title));
         }
     }
 
@@ -53,35 +56,39 @@
     const input = $('input', dialog);
     const list = $('[role="listbox"]', dialog);
     const empty = $('.search-empty', dialog);
+    const allText = index.map(entry => entry.keys.join(' ')).join(' ');
+    // A long word the page lacks loses its ending until it fits: "actualizar" finds "actualiza".
+    const termsOf = query => normalize(query).split(/\s+/).filter(Boolean).map(term => {
+        let stem = term;
+        while (stem.length > 4 && !allText.includes(stem)) stem = stem.slice(0, -1);
+        return stem;
+    });
     let results = [];
     let active = 0;
 
-    function find(query) {
-        const terms = normalize(query).split(/\s+/).filter(Boolean);
-        if (!terms.length) return index.filter(entry => entry.element.matches('section'));
-        return index
-            .map(entry => {
-                const title = normalize(entry.title), body = normalize(entry.body), heading = normalize(entry.heading);
-                let score = entry.element.matches('section') ? 3 : 0;
-                for (const term of terms) {
-                    const found = (title.includes(term) ? 10 : 0) + (body.includes(term) ? 2 : 0) + (heading.includes(term) ? 3 : 0);
-                    if (!found) return null;
-                    score += found;
-                }
-                return { entry, score };
-            })
-            .filter(Boolean)
-            .sort((a, b) => b.score - a.score)
-            .slice(0, 9)
-            .map(result => result.entry);
+    function find(terms) {
+        if (!terms.length) return index.filter(entry => entry.element === entry.section);
+        let most = 1;
+        const found = index.map(entry => {
+            let hits = 0, score = entry.element === entry.section ? 3 : 0;
+            for (const term of terms) {
+                const points = [10, 3, 2].reduce((sum, value, i) => sum + (entry.keys[i].includes(term) ? value : 0), 0);
+                if (points) hits++;
+                score += points;
+            }
+            most = Math.max(most, hits);
+            return { entry, hits, score };
+        });
+        // Those with the most words, so one unknown word does not empty the list.
+        return found.filter(result => result.hits === most).sort((a, b) => b.score - a.score).slice(0, 9).map(result => result.entry);
     }
 
     /** The text as nodes, with the searched words marked. Accents and capitals are ignored. */
-    function highlight(text, query) {
+    function highlight(text, terms) {
         const plain = normalize(text);
         const ranges = [];
         if (plain.length === text.length) {
-            for (const term of normalize(query).split(/\s+/).filter(Boolean)) {
+            for (const term of terms) {
                 for (let at = plain.indexOf(term); at !== -1; at = plain.indexOf(term, at + term.length)) ranges.push([at, at + term.length]);
             }
         }
@@ -97,15 +104,15 @@
     }
 
     /** A short piece of the text around the first match. */
-    function snippet(body, query) {
+    function snippet(body, terms) {
         const plain = normalize(body);
-        const first = normalize(query).split(/\s+/).filter(Boolean).map(term => plain.indexOf(term)).filter(at => at >= 0).sort((a, b) => a - b)[0] || 0;
-        const start = first > 30 ? body.indexOf(' ', first - 30) + 1 : 0; // never mid-word
+        const first = Math.min(...terms.map(term => plain.indexOf(term)).filter(at => at >= 0));
+        const start = first > 50 && first < Infinity ? body.indexOf(' ', first - 30) + 1 : 0; // never mid-word
         return `${start ? '…' : ''}${body.slice(start, start + 130)}`;
     }
 
     function select(position) {
-        if (!results.length) return;
+        if (!results.length) return input.removeAttribute('aria-activedescendant');
         active = (position + results.length) % results.length;
         $$('li', list).forEach((item, i) => item.setAttribute('aria-selected', i === active));
         const current = list.children[active];
@@ -114,23 +121,25 @@
     }
 
     function render() {
-        const query = input.value;
-        results = find(query);
+        const terms = termsOf(input.value);
+        results = find(terms);
         list.replaceChildren(...results.map((entry, i) => {
             const item = create('li', { id: `result-${i}`, role: 'option' });
-            const link = create('a', { href: `#${entry.section}`, tabIndex: -1 });
-            const title = create('strong');
-            const body = create('span');
-            title.append(...highlight(entry.title, query));
-            body.append(...highlight(snippet(entry.body, query), query));
-            link.append(create('small', { textContent: entry.heading }), title, body);
-            link.addEventListener('click', event => { event.preventDefault(); open(entry); });
+            const addLine = (tag, text) => {
+                if (!text) return;
+                item.append(create(tag));
+                item.lastChild.append(...highlight(text, terms));
+            };
+            if (entry.element !== entry.section) addLine('small', entry.heading);
+            addLine('strong', entry.title);
+            addLine('span', snippet(entry.body, terms));
+            item.addEventListener('click', () => open(entry));
             item.addEventListener('mousemove', () => { if (active !== i) select(i); });
-            item.append(link);
             return item;
         }));
-        empty.hidden = results.length > 0;
-        announce.textContent = results.length ? '' : empty.textContent;
+        list.hidden = !results.length;
+        input.setAttribute('aria-expanded', !list.hidden);
+        empty.textContent = list.hidden ? empty.dataset.text : '';
         list.scrollTop = 0;
         select(0);
     }
@@ -143,23 +152,23 @@
         input.focus();
     }
 
-    function open(entry) {
+    function open({ section, element }) {
         dialog.close();
-        history.pushState(null, '', `#${entry.section}`);
-        entry.element.scrollIntoView({ block: entry.element.matches('section') ? 'start' : 'center' });
-        if (entry.element.matches('section')) return;
-        entry.element.classList.remove('flash');
-        void entry.element.offsetWidth; // restarts the animation
-        entry.element.classList.add('flash');
+        if (location.hash !== `#${section.id}`) history.pushState(null, '', `#${section.id}`);
+        element.scrollIntoView({ block: element === section ? 'start' : 'center' });
+        // The keyboard and screen readers go on from here.
+        if (!element.hasAttribute('tabindex')) element.tabIndex = -1;
+        element.focus({ preventScroll: true });
+        if (element !== section) element.animate([{ backgroundColor: 'var(--mark)' }, { backgroundColor: 'var(--mark)', offset: 0.35 }, {}], 1800);
     }
 
     $('[data-search-open]').addEventListener('click', show);
     input.addEventListener('input', render);
     input.addEventListener('keydown', event => {
+        if (event.isComposing) return;
         if (event.key === 'ArrowDown') select(active + 1);
         else if (event.key === 'ArrowUp') select(active - 1);
         else if (event.key === 'Enter') { if (results[active]) open(results[active]); }
-        else if (event.key === 'Escape') dialog.close(); // or the browser only empties the field
         else return;
         event.preventDefault();
     });
@@ -167,11 +176,11 @@
     const isMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
     $('[data-shortcut]').textContent = isMac ? '⌘ K' : 'Ctrl K';
     addEventListener('keydown', event => {
-        const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
-        if ((event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) || (event.key === '/' && !typing)) {
-            event.preventDefault();
-            show();
-        }
+        const command = event.ctrlKey || event.metaKey;
+        const typing = event.altKey || event.target.closest('input, textarea, select, [contenteditable]');
+        if (command ? event.key.toLowerCase() !== 'k' : event.key !== '/' || typing) return;
+        event.preventDefault();
+        show();
     });
 
     // --- Copy buttons ---
@@ -180,8 +189,7 @@
     const DONE = icon('M5 12.5 9.5 17 19 7.5');
     for (const pre of $$('pre.code')) {
         const box = create('div', { className: 'code-box' });
-        const button = create('button', { type: 'button', className: 'copy', title: root.dataset.copy, innerHTML: COPY });
-        button.setAttribute('aria-label', root.dataset.copy);
+        const button = create('button', { type: 'button', className: 'copy', title: root.dataset.copy, ariaLabel: root.dataset.copy, innerHTML: COPY });
         let timer;
         button.addEventListener('click', async () => {
             try {
@@ -193,12 +201,12 @@
             }
             button.innerHTML = DONE;
             button.classList.add('done');
-            announce.textContent = root.dataset.copied;
+            announce(root.dataset.copied);
             clearTimeout(timer);
             timer = setTimeout(() => {
                 button.innerHTML = COPY;
                 button.classList.remove('done');
-                announce.textContent = '';
+                announce('');
             }, 1600);
         });
         pre.replaceWith(box);
@@ -208,53 +216,55 @@
     // --- Tabs, opened on the visitor's system ---
     for (const tabs of $$('[data-tabs]')) {
         const buttons = $$('[role="tab"]', tabs);
-        const choose = name => {
-            for (const button of buttons) {
-                const on = button.dataset.tab === name;
-                button.setAttribute('aria-selected', on);
-                button.tabIndex = on ? 0 : -1;
-            }
-            for (const panel of $$('[data-panel]', tabs)) panel.hidden = panel.dataset.panel !== name;
-        };
+        const panels = buttons.map(button => $(`[data-panel="${button.dataset.tab}"]`, tabs));
+        const choose = chosen => buttons.forEach((button, i) => {
+            button.setAttribute('aria-selected', i === chosen);
+            button.tabIndex = i === chosen ? 0 : -1;
+            panels[i].hidden = i !== chosen;
+        });
         buttons.forEach((button, i) => {
-            button.addEventListener('click', () => choose(button.dataset.tab));
+            Object.assign(button, { id: `tab-${button.dataset.tab}` });
+            Object.assign(panels[i], { id: `panel-${button.dataset.tab}`, role: 'tabpanel' });
+            button.setAttribute('aria-controls', panels[i].id);
+            panels[i].setAttribute('aria-labelledby', button.id);
+            button.addEventListener('click', () => choose(i));
             button.addEventListener('keydown', event => {
                 const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
                 if (!step) return;
-                const next = buttons[(i + step + buttons.length) % buttons.length];
-                choose(next.dataset.tab);
-                next.focus();
+                const next = (i + step + buttons.length) % buttons.length;
+                choose(next);
+                buttons[next].focus();
             });
         });
-        choose(/Windows/.test(navigator.userAgent) ? 'windows' : isMac ? 'mac' : 'linux');
+        const system = /Windows/.test(navigator.userAgent) ? 'windows' : isMac ? 'mac' : 'linux';
+        choose(buttons.findIndex(button => button.dataset.tab === system));
     }
 
     // --- Folder filter demo ---
     for (const demo of $$('[data-filters]')) {
         const buttons = $$('[data-preset]', demo);
-        const choose = name => {
-            for (const button of buttons) button.setAttribute('aria-pressed', button.dataset.preset === name);
+        const choose = chosen => {
+            for (const button of buttons) button.setAttribute('aria-pressed', button === chosen);
             // One span per word, so an option never breaks at its dashes.
-            const words = buttons.find(button => button.dataset.preset === name).dataset.run.split(' ');
-            $('[data-command]', demo).replaceChildren(...words.flatMap((word, i) => [i ? ' ' : '', create('span', { className: 'nw', textContent: word })]));
+            const words = chosen.dataset.run.split(' ').flatMap(word => [' ', create('span', { className: 'nw', textContent: word })]);
+            $('[data-command]', demo).replaceChildren(...words.slice(1));
             for (const row of $$('[data-in]', demo)) {
-                const on = row.dataset.in.split(' ').includes(name);
+                const on = row.dataset.in.split(' ').includes(chosen.dataset.preset);
                 row.className = on ? 'in' : 'out';
                 row.dataset.badge = on ? demo.dataset.codeLabel : demo.dataset.nameLabel;
             }
         };
-        for (const button of buttons) button.addEventListener('click', () => choose(button.dataset.preset));
-        choose('both');
+        for (const button of buttons) button.addEventListener('click', () => choose(button));
+        choose(buttons[buttons.length - 1]);
     }
 
     // --- Current section in the table of contents ---
     const toc = $('.toc');
-    const sections = $$('.content > section');
     let waiting = false;
     function markSection() {
         waiting = false;
         const line = innerHeight * 0.35;
-        const atEnd = innerHeight + scrollY >= document.body.scrollHeight - 4;
+        const atEnd = innerHeight + scrollY >= root.scrollHeight - 4;
         const current = atEnd ? sections[sections.length - 1] : sections.filter(section => section.getBoundingClientRect().top <= line).pop();
         for (const link of $$('a', toc)) {
             const on = Boolean(current) && link.hash === `#${current.id}`;
