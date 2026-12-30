@@ -1,10 +1,8 @@
 # Project Prompt Generator
 
-Turn a codebase into **one text file** you can paste into any LLM chat: folder tree, source code and your instructions, formatted as Markdown.
+**English** · [Español](README.es.md)
 
-No dependencies. Nothing is sent anywhere. Version 1.3.0 ([what changed](CHANGELOG.md)).
-
----
+Pack a whole project into **one text file** and paste it into any AI chat. No dependencies. It runs on your computer and sends nothing anywhere.
 
 ## ⚡ Quick start
 
@@ -12,62 +10,70 @@ You need [Node.js](https://nodejs.org) 14 or newer.
 
 ```bash
 git clone https://github.com/okzgn/project-prompt-gen-node-js.git
-```
-
-```bash
 cd project-prompt-gen-node-js
-```
-
-```bash
 node index.js ../my-app
 ```
 
-The result is saved in `_prompts/`, in the folder you run the command from. Open it, copy it, paste it into your chat.
+Change `../my-app` to your project folder. The result is saved in `_prompts/`: open it, copy everything and paste it into your chat.
 
-**Want a `project-prompt` command that works anywhere?** Install it from the cloned folder:
+**Use it from anywhere** (optional). Run this once, inside the cloned folder:
 
 ```bash
 npm install -g .
 ```
 
-Then run `project-prompt` inside any project. The examples below use that command; `node index.js` works the same.
+Now `project-prompt` works in any folder. The examples below use it; `node index.js` does the same.
 
----
+**Copy without opening the file.** Save it with a fixed name (`--out=prompt.txt`), then:
 
-## 🧭 Common tasks
+```powershell
+# Windows (PowerShell)
+Get-Content -Raw -Encoding UTF8 _prompts/prompt.txt | Set-Clipboard
+```
 
-| I want to… | Command |
+```bash
+pbcopy < _prompts/prompt.txt                       # macOS
+xclip -selection clipboard < _prompts/prompt.txt   # Linux
+```
+
+In PowerShell, let the tool save the file: redirecting with `>` can corrupt the tree lines and accented characters.
+
+## 📋 What you get
+
+1. The folder tree of your project.
+2. The main configuration files, such as `package.json`.
+3. The source code, file by file, formatted as Markdown.
+4. Your instructions, at the end.
+
+## 🧭 Recipes
+
+| I want to… | Run |
 | :--- | :--- |
-| Pack the current folder | `project-prompt` |
+| Pack the folder I am in | `project-prompt` |
 | Pack another folder | `project-prompt ../backend-api` |
 | Add my question at the end | `project-prompt --instructions="Find security bugs in the login"` |
 | Send only some folders | `project-prompt --include=login,user` |
-| Hide a big folder, except some parts | `project-prompt --restrict=modules --include=login` |
-| Choose the file name | `project-prompt --out=backend.txt` |
-| Print instead of saving | `project-prompt --write=false` |
+| Hide a big folder, except one part | `project-prompt --restrict=modules --include=login` |
+| Choose the file name | `project-prompt --out=prompt.txt` |
+| See it on screen without saving | `project-prompt --write=false` |
 
----
+## 🔍 Is something missing?
 
-## 🎛️ Options
+After each run, the tool lists what it skipped on purpose. Find the message here:
 
-`project-prompt [folder] [options]`. Options accept `--name=value` or `--name value`.
-
-| Option | What it does | Default |
+| Message | Why | To include it |
 | :--- | :--- | :--- |
-| `[folder]` or `--target=<folder>` | Project to pack. | Current folder |
-| `--include=<a,b>` | Include only the code of these folders. With `--restrict`, they are the exceptions. | Everything |
-| `--restrict=<a,b>` | Leave out the code inside these folders. | None |
-| `--instructions=<text>` | Text added at the end of the prompt. | None |
-| `--out=<name>` | File name inside `_prompts/`. | `project_prompt_<timestamp>.txt` |
-| `--write=false` | Print to the terminal (stdout) instead of saving. | `true` |
-| `--keep=<a,b>` | Read these folders even if they are skipped by default or by `.gitignore`. | None |
-| `--gitignore=false` | Do not apply `.gitignore` rules. | `true` |
-| `--allow-secrets` | Keep secret files and do not redact tokens. | Off |
-| `-h`, `--help` / `-v`, `--version` | Show help or version. | |
+| `Secret files excluded` | The file is made to hold credentials. | `--allow-secrets` |
+| `Secrets redacted` | A key or password was replaced. | `--allow-secrets` |
+| `Skipped by .gitignore` | Your `.gitignore` excludes it. | `--gitignore=false`, or `--keep=<folder>` |
+| `Skipped folders` | Dependencies, build output or caches. | `--keep=<folder>` |
+| `Omitted for size` | Over 100 KB or 3,000 lines. | Not possible: split the file. |
+| `Links not followed` | Links are never followed. | Run the tool on the real folder. |
+| `matched no folder` | Misspelled, or inside a skipped folder. | Check the name, including capitals. |
+| `no file content was included` | The filters left everything out, or no file type is supported. | Check the other messages. |
+| *(no message)* | That file type is not read, or it is a lock or minified file. | See the list of types below. |
 
-### How folder filters work
-
-`--include`, `--restrict` and `--keep` take folder names or paths. A plain name (`login`) matches **every** folder with that name. A path (`src/modules/login`) matches **one**, starting from the project folder.
+## 📁 Folder filters
 
 With `--restrict=modules --include=login`:
 
@@ -75,18 +81,42 @@ With `--restrict=modules --include=login`:
 src/
 ├── modules/
 │   ├── login/     ← code included
-│   ├── payments/  ← listed in the tree, code left out
-│   └── index.js   ← listed in the tree, code left out
+│   ├── payments/  ← only its name, in the tree
+│   └── index.js   ← only its name, in the tree
 └── app.js         ← code included
 ```
 
-The folder filters never change the tree, so the LLM knows what exists even when it cannot see the code. They also never hide `package.json`, `tsconfig.json`, `angular.json`, `ionic.config.json` or `config.xml` in the project folder.
+- `--include` alone: only the code of those folders.
+- `--restrict` alone: hides the code inside those folders.
+- Both: `--include` brings back parts of what `--restrict` hid.
+- A name (`login`) matches every folder called that. A path (`src/modules/login`) matches only one. Capitals matter.
+- Filters never change the tree, and never hide the main configuration files (`package.json`, `tsconfig.json` and similar).
 
----
+## 🎛️ All options
 
-## 📦 What goes into the prompt
+`project-prompt [folder] [options]`. Write `--name=value` or `--name value`.
 
-**Included**, by extension (upper or lower case):
+| Option | What it does |
+| :--- | :--- |
+| `--include=<a,b>` | Only the code of these folders (or exceptions to `--restrict`). |
+| `--restrict=<a,b>` | Hide the code inside these folders. |
+| `--instructions=<text>` | Add text at the end of the prompt. |
+| `--out=<name>` | File name inside `_prompts/` (default: timestamped). |
+| `--write=false` | Print to the terminal instead of saving. |
+| `--keep=<a,b>` | Read folders that are skipped by default or by `.gitignore`. |
+| `--gitignore=false` | Do not apply `.gitignore`. |
+| `--allow-secrets` | Include secret files and redact nothing. |
+| `--target=<folder>` | Same as `[folder]`. |
+| `-h`, `--help` · `-v`, `--version` | Help and version. |
+
+## 🔒 Before you paste
+
+The tool applies your `.gitignore`, skips credential files (`.env`, `credentials.json`, `secrets.yml`, service account keys…) and replaces the keys it recognizes with `[REDACTED …]`: private keys, AWS access key IDs (not the secret keys), GitHub, Google, Slack, Stripe (live), OpenAI, Anthropic and npm keys, and passwords inside URLs. Templates such as `.env.example` are kept.
+
+**This is a safety net, not a guarantee.** A password written as plain text in your code is not detected: read the file before you paste it.
+
+<details>
+<summary><b>Which files are read</b></summary>
 
 | Kind | Files |
 | :--- | :--- |
@@ -95,77 +125,14 @@ The folder filters never change the tree, so the LLM knows what exists even when
 | Scripts | `.sh` `.ps1` `.bat` `.cmd` `.vbs` |
 | Data, config and docs | `.json` `.yaml` `.yml` `.toml` `.xml` `.md` |
 | Databases, APIs, infrastructure | `.sql` `.prisma` `.graphql` `.gql` `.proto` `.tf` |
-| By name | `Dockerfile` `Containerfile` `Makefile` `CMakeLists.txt` `requirements.txt` `go.mod` `Gemfile` `Rakefile` `Jenkinsfile` `Procfile` and env templates such as `.env.example` |
+| By name | `Dockerfile` `Containerfile` `Makefile` `CMakeLists.txt` `requirements.txt` `go.mod` `Gemfile` `Rakefile` `Jenkinsfile` `Procfile` and templates such as `.env.example` |
 
-**Left out:**
+Left out: lock files, minified files (`.min.js`, `.min.css`), links, dependency, build and cache folders such as `node_modules`, `vendor`, `dist`, `build`, `coverage`, `venv` and `.next` ([full list](core/default_to_str.js)), and whatever `.gitignore` says. Binary files, and files over 100 KB or 3,000 lines, show a short note instead of their content. When you pack a subfolder, the repository's rules still apply. The global Git ignore file is not read.
 
-- Every other file type.
-- Everything your `.gitignore` files exclude. When you pack a subfolder, the repository's rules still apply. The global Git ignore file (`core.excludesFile`) is not read.
-- Dependencies, build output and caches, such as `node_modules`, `vendor`, `dist`, `build`, `coverage`, `venv` and `.next` (the full list is at the top of [core/default_to_str.js](core/default_to_str.js)).
-- Lock files and minified files (`.min.js`, `.min.css`).
-- Links to other files or folders (they are never followed).
-- Files over **100 KB** or **3,000 lines**, and binary files (a short note takes their place).
+</details>
 
-After each run you get a report of what was skipped on purpose (secret files, `.gitignore` matches, ignored folders, links and oversized files), with the option that brings it back when there is one.
-
----
-
-## 🔒 Your secrets
-
-Before you paste a prompt into an online service, check what is in it. The tool helps in three ways:
-
-1. It applies your `.gitignore`.
-2. It skips files made to hold credentials: `.env` files, `credentials.json`, `secrets.yml`, service account keys and similar. Templates such as `.env.example` are kept.
-3. It replaces what it recognizes with `[REDACTED …]`: private keys, AWS access key IDs, GitHub, Google, Slack, Stripe (live), OpenAI, Anthropic and npm keys, and passwords inside URLs.
-
-This is a safety net, **not a guarantee**: a password written as plain text in your code is not detected.
-
----
-
-## 📄 Output format
-
-`````markdown
---- START OF PROJECT CONTEXT ---
-
-PROJECT: "my-app"
-
---- PROJECT STRUCTURE ---
-├── package.json
-└── src
-    └── app.js
-
---- CONFIGURATION FILES ---
-
-================ FILE: package.json ================
-
-```json
-{ "name": "my-app" }
-```
---------------------------------------------------
-
---- SOURCE CODE IN ROOT FOLDER ---
-
-================ FOLDER: src ================
-
-================ FILE: src/app.js ================
-
-```javascript
-console.log('hello');
-```
---------------------------------------------------
-
-================ END FOLDER: src ================
-
---- END OF PROJECT CONTEXT ---
-
-Your instructions go here.
-`````
-
-**Windows PowerShell tip:** let the tool save the file (the default). Redirecting with `>` can corrupt the tree lines and accented characters.
-
----
-
-## 🧩 Use it from your own code
+<details>
+<summary><b>Use it from your own code</b></summary>
 
 ```js
 const { generateProjectPrompt } = require('./core/default_to_str');
@@ -180,28 +147,29 @@ const prompt = generateProjectPrompt(
 );
 ```
 
-Options: `useGitignore` (default `true`), `allowSecrets` (`false`), `keep` (folder names or paths) and `onReport`.
+Options: `useGitignore` (default `true`), `allowSecrets` (`false`), `keep` (folder names or paths) and `onReport`. It returns the prompt and prints nothing.
 
----
+</details>
 
-## 🛠️ Development
+<details>
+<summary><b>Contribute</b></summary>
 
-```text
-index.js                  Command line: arguments, report, output file
-core/default_to_str.js    Scans the project and writes the prompt
-core/gitignore.js         .gitignore rules
-core/secrets.js           Secret files and token redaction
-tests/                    Tests
-```
+| File | What it does |
+| :--- | :--- |
+| `index.js` | Command line: arguments, messages, output file |
+| `core/default_to_str.js` | Scans the project and writes the prompt |
+| `core/gitignore.js` | `.gitignore` rules |
+| `core/secrets.js` | Secret files and redaction |
+| `tests/` | Tests |
 
 ```bash
 npm test
 ```
 
-Tests need Node.js 18.13 or newer and have no dependencies. Some compare the `.gitignore` support with `git` itself and are skipped if `git` is not installed.
+Tests need Node.js 18.13 or newer and no packages. Some compare the results with `git` and are skipped without it.
 
----
+</details>
 
 ## 📝 License
 
-[MIT](LICENSE). Copyright (c) 2026 [OKZGN](https://okzgn.com)
+[MIT](LICENSE) © 2026 [OKZGN](https://okzgn.com). What changed in each version: [CHANGELOG](CHANGELOG.md).
