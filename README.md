@@ -1,6 +1,6 @@
 # Project Prompt Generator
 
-**English** · [Español](README.es.md)
+**English** · [Español](README.es.md) · [Website](https://okzgn.github.io/project-prompt-gen-node-js/)
 
 Pack a whole project into **one text file** and paste it into any AI chat. No dependencies. It runs on your computer and sends nothing anywhere.
 
@@ -161,6 +161,7 @@ Options: `useGitignore` (default `true`), `allowSecrets` (`false`), `keep` (fold
 | `core/gitignore.js` | `.gitignore` rules |
 | `core/secrets.js` | Secret files and redaction |
 | `tests/` | Tests |
+| `docs/` | The website; `docs/font/build.js` draws its typeface |
 
 ```bash
 npm test

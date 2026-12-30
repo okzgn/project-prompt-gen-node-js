@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en" data-copy="Copy" data-copied="Copied">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Project Prompt Generator: your whole project, one prompt</title>
+    <meta name="description" content="Zero-dependency CLI that packs a codebase into a single Markdown prompt for LLMs. It runs on your computer and sends nothing anywhere.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Project Prompt Generator">
+    <meta property="og:description" content="Pack a whole project into one text file and paste it into any AI chat.">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="font/sheaf-bold.woff" as="font" type="font/woff" crossorigin>
+    <link rel="preload" href="font/sheaf-regular.woff" as="font" type="font/woff" crossorigin>
+    <link rel="stylesheet" href="assets/style.css">
+    <script>
+        // Before the first paint, so the saved theme does not flash.
+        document.documentElement.classList.add('js');
+        try {
+            var theme = localStorage.getItem('theme');
+            if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        } catch (e) {}
+    </script>
+    <script src="assets/app.js" defer></script>
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="top">
+        <div class="tools">
+            <button class="icon-button js-only" type="button" data-theme-toggle data-auto="Theme: system" data-light="Theme: light" data-dark="Theme: dark">
+                <svg data-icon="auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path fill="currentColor" d="M12 3.5a8.5 8.5 0 0 0 0 17z"/></svg>
+                <svg data-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+                <svg data-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 0 1 9.4 4 8.4 8.4 0 1 0 20 14.600z"/></svg>
+            </button>
+            <button class="search-button js-only" type="button" data-search-open aria-label="Search the documentation">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+                <span>Search docs…</span>
+                <kbd data-shortcut>Ctrl K</kbd>
+            </button>
+            <a class="icon-button" href="https://github.com/okzgn/project-prompt-gen-node-js" aria-label="GitHub repository" title="GitHub repository">
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
+            </a>
+            <div class="lang" role="group" aria-label="Language">
+                <span aria-current="true">EN</span>
+                <a href="es/" hreflang="es" lang="es" title="Ver en español" data-language>ES</a>
+            </div>
+        </div>
+        <a class="brand" href="#main">
+            <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="back" d="M10 2h13l7 7v17H10z"/><path class="front" d="M2 6h15l8 8v16H2z"/><path class="fold" d="M17 6v8h8z"/><path class="lines" d="M7 19h13M7 24.5h8"/></svg>
+            <span>project-prompt</span>
+        </a>
+    </header>
+
+    <main id="main">
+        <div class="hero-wrap">
+            <div class="hero">
+                <div>
+                    <ul class="eyebrow">
+                        <li>Zero dependencies</li>
+                        <li>Node.js 14+</li>
+                        <li>MIT</li>
+                    </ul>
+                    <h1>Your whole project,<br><span class="highlight">one prompt.</span></h1>
+                    <p class="lead">Pack a codebase into a single Markdown file and paste it into any AI chat. It runs on your computer and sends nothing anywhere.</p>
+                    <div class="actions">
+                        <a class="button primary" href="#quick-start">Get started
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>
+                        </a>
+                        <a class="button" href="https://github.com/okzgn/project-prompt-gen-node-js">View on GitHub</a>
+                    </div>
+                    <pre class="code"><code>node index.js ../my-app</code></pre>
+                </div>
+
+                <div class="art" aria-hidden="true">
+                    <div class="ghost one"></div>
+                    <div class="ghost two"></div>
+                    <figure class="sheet preview">
+                        <figcaption><span>_prompts/prompt.txt</span><span>≈ 450 tokens</span></figcaption>
+<pre><span style="--i:0" class="hl-head">PROJECT: "my-app"</span>
+<span style="--i:1" class="hl-soft">├── package.json</span>
+<span style="--i:2" class="hl-soft">└── src</span>
+<span style="--i:3" class="hl-soft">    ├── app.js</span>
+<span style="--i:4" class="hl-soft">    └── modules</span>
+<span style="--i:5"> </span>
+<span style="--i:6" class="hl-head">======= FILE: src/app.js =======</span>
+<span style="--i:7">```javascript</span>
+<span style="--i:8">const login = require('./modules/login/login');</span>
+<span style="--i:9"> </span>
+<span style="--i:10">login('ana', 'secret');</span>
+<span style="--i:11">```</span></pre>
+                    </figure>
+                    <span class="chip one">app.js</span>
+                    <span class="chip two">login.js</span>
+                    <span class="chip three">pay.js</span>
+                    <span class="kept">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.500 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>
+                        .env <b>kept out</b>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="docs">
+            <nav class="toc" aria-label="On this page">
+                <a href="#quick-start">Quick start</a>
+                <a href="#output">What you get</a>
+                <a href="#recipes">Recipes</a>
+                <a href="#filters">Folder filters</a>
+                <a href="#options">All options</a>
+                <a href="#missing">Something missing?</a>
+                <a href="#safety">Before you paste</a>
+                <a href="#files">What gets read</a>
+                <a href="#library">Use it from code</a>
+                <a href="#contribute">Contribute</a>
+            </nav>
+
+            <div class="content">
+                <section id="quick-start">
+                    <p class="tab-label">01</p>
+                    <h2>Quick start</h2>
+                    <p>You need <a href="https://nodejs.org">Node.js</a> 14 or newer. There is nothing else to install.</p>
+                    <ol class="steps">
+                        <li>
+                            <h3>Get it and run it</h3>
+<pre class="code"><code>git clone https://github.com/okzgn/project-prompt-gen-node-js.git
+cd project-prompt-gen-node-js
+node index.js ../my-app</code></pre>
+                            <p>Change <code>../my-app</code> to your project folder. The result is saved in <code>_prompts/</code>.</p>
+                        </li>
+                        <li>
+                            <h3>Use it from anywhere <span class="optional">optional</span></h3>
+                            <pre class="code"><code>npm install -g .</code></pre>
+                            <p>Run it once, inside the cloned folder. Then <code>project-prompt</code> works in any folder. The examples here use it, and <code>node index.js</code> does the same.</p>
+                        </li>
+                        <li>
+                            <h3>Paste it into your chat</h3>
+                            <p>Open the file in <code>_prompts/</code> and copy everything. Or copy it without opening it: save it with a fixed name,</p>
+                            <pre class="code"><code>project-prompt <span class="nw">--out=prompt.txt</span></code></pre>
+                            <p>and send it to the clipboard:</p>
+                            <div class="tabs" data-tabs>
+                                <div role="tablist" class="js-only" aria-label="Your system">
+                                    <button type="button" role="tab" data-tab="windows">Windows</button>
+                                    <button type="button" role="tab" data-tab="mac">macOS</button>
+                                    <button type="button" role="tab" data-tab="linux">Linux</button>
+                                </div>
+                                <div data-panel="windows">
+                                    <span class="panel-name">Windows (PowerShell)</span>
+                                    <pre class="code"><code>Get-Content -Raw -Encoding UTF8 _prompts/prompt.txt | Set-Clipboard</code></pre>
+                                    <p class="note">In PowerShell, let the tool save the file: redirecting with <code>&gt;</code> can corrupt the tree lines and accented characters.</p>
+                                </div>
+                                <div data-panel="mac">
+                                    <span class="panel-name">macOS</span>
+                                    <pre class="code"><code>pbcopy &lt; _prompts/prompt.txt</code></pre>
+                                </div>
+                                <div data-panel="linux">
+                                    <span class="panel-name">Linux</span>
+                                    <pre class="code"><code>xclip -selection clipboard &lt; _prompts/prompt.txt</code></pre>
+                                </div>
+                            </div>
+                        </li>
+                    </ol>
+                </section>
+
+                <section id="output">
+                    <p class="tab-label">02</p>
+                    <h2>What you get</h2>
+                    <p>One text file, ready to paste, always in the same order.</p>
+                    <ol class="parts">
+                        <li><b>Folder tree</b> The shape of your project.</li>
+                        <li><b>Configuration</b> The main files, such as <code>package.json</code>.</li>
+                        <li><b>Source code</b> File by file, formatted as Markdown.</li>
+                        <li><b>Your instructions</b> Your question, at the end.</li>
+                    </ol>
+                    <figure class="sheet output">
+                        <figcaption><span>Output of: project-prompt --instructions="Find security bugs in the login"</span></figcaption>
+<pre tabindex="0"><span class="hl-head">--- START OF PROJECT CONTEXT ---</span>
+
+PROJECT: "my-app"
+
+<span class="hl-head">--- PROJECT STRUCTURE ---</span>
+├── package.json
+└── src
+    ├── app.js
+    └── modules
+        ├── index.js
+        ├── login
+        │   └── login.js
+        └── payments
+            └── pay.js
+
+<span class="hl-head">--- CONFIGURATION FILES ---</span>
+
+================ FILE: package.json ================
+
+```json
+{
+  "name": "my-app",
+  "version": "1.0.0"
+}
+```
+--------------------------------------------------
+
+<span class="hl-head">--- SOURCE CODE IN ROOT FOLDER ---</span>
+
+================ FOLDER: src ================
+
+================ FILE: src/app.js ================
+
+```javascript
+const login = require('./modules/login/login');
+
+login('ana', 'secret');
+```
+--------------------------------------------------
+
+<span class="hl-soft">(the other files follow, folder by folder)</span>
+
+<span class="hl-head">--- END OF PROJECT CONTEXT ---</span>
+
+Find security bugs in the login</pre>
+                    </figure>
+                </section>
+
+                <section id="recipes">
+                    <p class="tab-label">03</p>
+                    <h2>Recipes</h2>
+                    <p>Find what you want to do and copy the command.</p>
+                    <div class="cards">
+                        <div class="card"><h3>Pack the folder I am in</h3><pre class="code"><code>project-prompt</code></pre></div>
+                        <div class="card"><h3>Pack another folder</h3><pre class="code"><code>project-prompt ../backend-api</code></pre></div>
+                        <div class="card"><h3>Add my question at the end</h3><pre class="code"><code>project-prompt <span class="nw">--instructions=</span>"Find security bugs in the login"</code></pre></div>
+                        <div class="card"><h3>Send only some folders</h3><pre class="code"><code>project-prompt <span class="nw">--include=login,user</span></code></pre></div>
+                        <div class="card"><h3>Hide a big folder, except one part</h3><pre class="code"><code>project-prompt <span class="nw">--restrict=modules</span> <span class="nw">--include=login</span></code></pre></div>
+                        <div class="card"><h3>Choose the file name</h3><pre class="code"><code>project-prompt <span class="nw">--out=prompt.txt</span></code></pre></div>
+                        <div class="card"><h3>See it on screen without saving</h3><pre class="code"><code>project-prompt <span class="nw">--write=false</span></code></pre></div>
+                    </div>
+                </section>
+
+                <section id="filters">
+                    <p class="tab-label">04</p>
+                    <h2>Folder filters</h2>
+                    <p>Choose which code goes in. The tree always shows every name. Try it:</p>
+                    <div class="filters" data-filters data-code-label="code included" data-name-label="name only">
+                        <div class="presets js-only" role="group" aria-label="Example filters">
+                            <button type="button" data-preset="none" data-run="project-prompt">No filter</button>
+                            <button type="button" data-preset="include" data-run="project-prompt --include=login">--include=login</button>
+                            <button type="button" data-preset="restrict" data-run="project-prompt --restrict=modules">--restrict=modules</button>
+                            <button type="button" data-preset="both" data-run="project-prompt --restrict=modules --include=login">both</button>
+                        </div>
+                        <pre class="code"><code data-command>project-prompt --restrict=modules --include=login</code></pre>
+                        <div class="file-tree">
+<span data-in="none include restrict both" class="in" data-badge="code included">├── <b>package.json</b></span><span>└── src</span><span data-in="none restrict both" class="in" data-badge="code included">    ├── <b>app.js</b></span><span>    └── modules</span><span data-in="none" class="out" data-badge="name only">        ├── <b>index.js</b></span><span>        ├── login</span><span data-in="none include both" class="in" data-badge="code included">        │   └── <b>login.js</b></span><span>        └── payments</span><span data-in="none" class="out" data-badge="name only">            └── <b>pay.js</b></span>
+                        </div>
+                    </div>
+                    <ul>
+                        <li><code>--include</code> alone: only the code of those folders.</li>
+                        <li><code>--restrict</code> alone: hides the code inside those folders.</li>
+                        <li>Both: <code>--include</code> brings back parts of what <code>--restrict</code> hid.</li>
+                        <li>A name (<code>login</code>) matches every folder called that. A path (<code>src/modules/login</code>) matches only one. Capitals matter.</li>
+                        <li>Filters never change the tree, and never hide the main configuration files (<code>package.json</code>, <code>tsconfig.json</code> and similar).</li>
+                    </ul>
+                </section>
+
+                <section id="options">
+                    <p class="tab-label">05</p>
+                    <h2>All options</h2>
+                    <p><code>project-prompt [folder] [options]</code>. Write <code>--name=value</code> or <code>--name value</code>.</p>
+                    <table class="table">
+                        <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>--include=&lt;a,b&gt;</code></td><td>Only the code of these folders (or exceptions to <code>--restrict</code>).</td></tr>
+                            <tr><td><code>--restrict=&lt;a,b&gt;</code></td><td>Hide the code inside these folders.</td></tr>
+                            <tr><td><code>--instructions=&lt;text&gt;</code></td><td>Add text at the end of the prompt.</td></tr>
+                            <tr><td><code>--out=&lt;name&gt;</code></td><td>File name inside <code>_prompts/</code> (default: timestamped).</td></tr>
+                            <tr><td><code>--write=false</code></td><td>Print to the terminal instead of saving.</td></tr>
+                            <tr><td><code>--keep=&lt;a,b&gt;</code></td><td>Read folders that are skipped by default or by <code>.gitignore</code>.</td></tr>
+                            <tr><td><code>--gitignore=false</code></td><td>Do not apply <code>.gitignore</code>.</td></tr>
+                            <tr><td><code>--allow-secrets</code></td><td>Include secret files and redact nothing.</td></tr>
+                            <tr><td><code>--target=&lt;folder&gt;</code></td><td>Same as <code>[folder]</code>.</td></tr>
+                            <tr><td><code>-h</code>, <code>--help</code></td><td>Show the help.</td></tr>
+                            <tr><td><code>-v</code>, <code>--version</code></td><td>Show the version.</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section id="missing">
+                    <p class="tab-label">06</p>
+                    <h2>Is something missing?</h2>
+                    <p>After each run, the tool lists what it skipped on purpose. Find the message here.</p>
+                    <table class="table messages">
+                        <thead><tr><th>Message</th><th>Why</th><th>To include it</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>Secret files excluded</code></td><td>The file is made to hold credentials.</td><td><code>--allow-secrets</code></td></tr>
+                            <tr><td><code>Secrets redacted</code></td><td>A key or password was replaced.</td><td><code>--allow-secrets</code></td></tr>
+                            <tr><td><code>Skipped by .gitignore</code></td><td>Your <code>.gitignore</code> excludes it.</td><td><code>--gitignore=false</code>, or <code>--keep=&lt;folder&gt;</code></td></tr>
+                            <tr><td><code>Skipped folders</code></td><td>Dependencies, build output or caches.</td><td><code>--keep=&lt;folder&gt;</code></td></tr>
+                            <tr><td><code>Omitted for size</code></td><td>Over 100 KB or 3,000 lines.</td><td>Not possible: split the file.</td></tr>
+                            <tr><td><code>Links not followed</code></td><td>Links are never followed.</td><td>Run the tool on the real folder.</td></tr>
+                            <tr><td><code>matched no folder</code></td><td>Misspelled, or inside a skipped folder.</td><td>Check the name, including capitals.</td></tr>
+                            <tr><td><code>no file content was included</code></td><td>The filters left everything out, or no file type is supported.</td><td>Check the other messages.</td></tr>
+                            <tr><td><em>(no message)</em></td><td>That file type is not read, or it is a lock or minified file.</td><td>See <a href="#files">what gets read</a>.</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section id="safety">
+                    <p class="tab-label">07</p>
+                    <h2>Before you paste</h2>
+                    <p>The tool applies your <code>.gitignore</code> and skips credential files: <code>.env</code>, <code>credentials.json</code>, <code>secrets.yml</code>, service account keys and similar. Templates such as <code>.env.example</code> are kept.</p>
+                    <p>It also replaces the keys it recognizes with <code>[REDACTED …]</code>:</p>
+                    <ul class="tags">
+                        <li>Private keys</li>
+                        <li>AWS access key IDs (not the secret keys)</li>
+                        <li>GitHub</li>
+                        <li>Google</li>
+                        <li>Slack</li>
+                        <li>Stripe (live)</li>
+                        <li>OpenAI</li>
+                        <li>Anthropic</li>
+                        <li>npm</li>
+                        <li>Passwords inside URLs</li>
+                    </ul>
+                    <div class="callout">
+                        <p><b>This is a safety net, not a guarantee.</b> A password written as plain text in your code is not detected: read the file before you paste it.</p>
+                    </div>
+                </section>
+
+                <section id="files">
+                    <p class="tab-label">08</p>
+                    <h2>What gets read</h2>
+                    <table class="table types">
+                        <thead><tr><th>Kind</th><th>Files</th></tr></thead>
+                        <tbody>
+                            <tr><td>Web</td><td><code>.js</code> <code>.mjs</code> <code>.cjs</code> <code>.jsx</code> <code>.ts</code> <code>.mts</code> <code>.cts</code> <code>.tsx</code> <code>.html</code> <code>.hta</code> <code>.css</code> <code>.scss</code> <code>.sass</code> <code>.less</code> <code>.vue</code> <code>.svelte</code> <code>.astro</code></td></tr>
+                            <tr><td>Languages</td><td><code>.py</code> <code>.rb</code> <code>.php</code> <code>.lua</code> <code>.java</code> <code>.kt</code> <code>.kts</code> <code>.scala</code> <code>.gradle</code> <code>.c</code> <code>.h</code> <code>.cpp</code> <code>.cc</code> <code>.hpp</code> <code>.cs</code> <code>.go</code> <code>.rs</code> <code>.swift</code> <code>.dart</code> <code>.zig</code> <code>.ex</code> <code>.exs</code> <code>.sol</code></td></tr>
+                            <tr><td>Scripts</td><td><code>.sh</code> <code>.ps1</code> <code>.bat</code> <code>.cmd</code> <code>.vbs</code></td></tr>
+                            <tr><td>Data, config and docs</td><td><code>.json</code> <code>.yaml</code> <code>.yml</code> <code>.toml</code> <code>.xml</code> <code>.md</code></td></tr>
+                            <tr><td>Databases, APIs, infrastructure</td><td><code>.sql</code> <code>.prisma</code> <code>.graphql</code> <code>.gql</code> <code>.proto</code> <code>.tf</code></td></tr>
+                            <tr><td>By name</td><td><code>Dockerfile</code> <code>Containerfile</code> <code>Makefile</code> <code>CMakeLists.txt</code> <code>requirements.txt</code> <code>go.mod</code> <code>Gemfile</code> <code>Rakefile</code> <code>Jenkinsfile</code> <code>Procfile</code> and templates such as <code>.env.example</code></td></tr>
+                        </tbody>
+                    </table>
+                    <p>Left out: lock files, minified files (<code>.min.js</code>, <code>.min.css</code>), links, dependency, build and cache folders such as <code>node_modules</code>, <code>vendor</code>, <code>dist</code>, <code>build</code>, <code>coverage</code>, <code>venv</code> and <code>.next</code> (<a href="https://github.com/okzgn/project-prompt-gen-node-js/blob/main/core/default_to_str.js">full list</a>), and whatever <code>.gitignore</code> says.</p>
+                    <p>Binary files, and files over 100 KB or 3,000 lines, show a short note instead of their content. When you pack a subfolder, the repository's rules still apply. The global Git ignore file is not read.</p>
+                </section>
+
+                <section id="library">
+                    <p class="tab-label">09</p>
+                    <h2>Use it from code</h2>
+                    <p>The same engine works as a function.</p>
+<pre class="code"><code>const { generateProjectPrompt } = require('./core/default_to_str');
+
+const prompt = generateProjectPrompt(
+    'Explain this project',   // instructions
+    '../my-app',              // folder
+    ['login'],                // include
+    ['modules'],              // restrict
+    [],                       // extra files to read, even if a filter would skip them
+    { onReport: report =&gt; console.log(report) }
+);</code></pre>
+                    <p>Options: <code>useGitignore</code> (default <code>true</code>), <code>allowSecrets</code> (<code>false</code>), <code>keep</code> (folder names or paths) and <code>onReport</code>. It returns the prompt and prints nothing.</p>
+                </section>
+
+                <section id="contribute">
+                    <p class="tab-label">10</p>
+                    <h2>Contribute</h2>
+                    <table class="table">
+                        <thead><tr><th>File</th><th>What it does</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>index.js</code></td><td>Command line: arguments, messages, output file.</td></tr>
+                            <tr><td><code>core/default_to_str.js</code></td><td>Scans the project and writes the prompt.</td></tr>
+                            <tr><td><code>core/gitignore.js</code></td><td><code>.gitignore</code> rules.</td></tr>
+                            <tr><td><code>core/secrets.js</code></td><td>Secret files and redaction.</td></tr>
+                            <tr><td><code>tests/</code></td><td>Tests.</td></tr>
+                            <tr><td><code>docs/</code></td><td>This website. <code>docs/font/build.js</code> draws its typeface.</td></tr>
+                        </tbody>
+                    </table>
+                    <pre class="code"><code>npm test</code></pre>
+                    <p>Tests need Node.js 18.13 or newer and no packages. Some compare the results with <code>git</code> and are skipped without it.</p>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>MIT © 2026 <a href="https://okzgn.com">OKZGN</a> · Set in <b>Sheaf</b>, a typeface drawn for this project.</p>
+        <nav aria-label="Project links">
+            <a href="https://github.com/okzgn/project-prompt-gen-node-js">GitHub</a>
+            <a href="https://github.com/okzgn/project-prompt-gen-node-js/blob/main/CHANGELOG.md">Changelog</a>
+            <a href="https://github.com/okzgn/project-prompt-gen-node-js/blob/main/LICENSE">License</a>
+        </nav>
+    </footer>
+
+    <p class="sr-only" role="status" data-status></p>
+
+    <dialog class="search" data-search-dialog aria-label="Search the documentation">
+        <form class="search-box" method="dialog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <input type="search" placeholder="Search docs…" aria-label="Search docs" role="combobox" aria-expanded="true" aria-controls="results" autocomplete="off" spellcheck="false">
+            <button aria-label="Close"><kbd>Esc</kbd></button>
+        </form>
+        <ul class="results" id="results" role="listbox" aria-label="Results"></ul>
+        <p class="search-empty" hidden>Nothing found. Try another word.</p>
+        <p class="search-hint"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>Esc</kbd> close</span></p>
+    </dialog>
+</body>
+</html>

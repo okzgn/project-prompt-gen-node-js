@@ -5,6 +5,7 @@
 - **Fixed:** `.git/info/exclude` was not applied in linked worktrees and submodules, so files listed there could end up in the prompt.
 - **Fixed:** `--keep` accepts paths, like `--include` and `--restrict`, and warns when nothing matches. Before, a path did nothing.
 - **Docs:** the README is reorganized around everyday use (quick start, copy to clipboard, recipes and a "something missing?" table), with every file type that is read. New Spanish version: [README.es.md](README.es.md).
+- **Website:** `docs/` holds a site for GitHub Pages in English and Spanish, with search, light, dark and system themes, and its own typeface (Sheaf).
 - **Internal:** tests moved to `tests/`, unused ignore entries and the `npm start` script removed.
 
 ## 1.3.0
