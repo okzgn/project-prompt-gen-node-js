@@ -72,7 +72,7 @@ test('--help and --version write nothing', t => {
 test('rejects bad arguments without a stack trace', t => {
     const root = makeProject(t, FILES);
     const cases = [
-        ['--taget=x'], ['stray'], ['--target'], ['--include'], ['--out'], ['--out=..'],
+        ['--taget=x'], ['-x'], ['--target'], ['--include'], ['--out'], ['--out=..'],
         ['--instructions'], ['--write=maybe'], ['--target=nope'], ['--target=a.js']
     ];
     for (const args of cases) {
@@ -93,8 +93,9 @@ test('--out keeps the name and reports the one really used', t => {
 
 test('reports what was left out on stderr', t => {
     const root = makeProject(t, { ...FILES, '.env': 'A=1', 'dist/d.js': '' });
-    const result = run(root, '--write=false', '--restrict=nothing');
+    const result = run(root, '--write=false', '--restrict=nothing', '--keep=nowhere');
     assert.match(result.stderr, /Secret files excluded \(--allow-secrets reads them\): \.env/);
-    assert.match(result.stderr, /--keep=<name>\): dist/);
+    assert.match(result.stderr, /--keep=<folder>\): dist/);
     assert.match(result.stderr, /--restrict matched no folder: nothing/);
+    assert.match(result.stderr, /--keep matched no folder: nowhere/);
 });

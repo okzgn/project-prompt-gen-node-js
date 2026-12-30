@@ -38,7 +38,7 @@ Options
   -v, --version          Show the version
 
 What is skipped (change it only if you need to)
-  --keep=<a,b>           Read folders skipped by default or by .gitignore
+  --keep=<a,b>           Read skipped folders anyway (names or paths)
   --gitignore=false      Do not apply .gitignore rules
   --allow-secrets        Keep secret files and do not redact tokens
 `;
@@ -125,7 +125,7 @@ function writePrompt(fileName, prompt) {
     return file;
 }
 
-/** What was left out and why. Goes to stderr, so stdout stays clean. */
+/** What was skipped on purpose, and why. Goes to stderr, so stdout stays clean. */
 function printReport(report) {
     const list = items => items.slice(0, 8).join(', ') + (items.length > 8 ? `, and ${items.length - 8} more` : '');
     const say = (label, items) => { if (items.length) console.error(`${label}: ${list(items)}`); };
@@ -133,10 +133,11 @@ function printReport(report) {
     console.error(`Project: ${report.root}`);
     say('Warning: --include matched no folder', report.unmatched.include);
     say('Warning: --restrict matched no folder', report.unmatched.restrict);
+    say('Warning: --keep matched no folder', report.unmatched.keep);
     say('Secret files excluded (--allow-secrets reads them)', report.secretFiles);
     say('Secrets redacted', report.redacted.map(item => `${item.file} (${item.kinds.join(', ')})`));
     say('Skipped by .gitignore (--gitignore=false reads them)', report.gitignored);
-    say('Skipped folders (read them with --keep=<name>)', report.skippedDirs);
+    say('Skipped folders (read them with --keep=<folder>)', report.skippedDirs);
     say('Links not followed', report.symlinks);
     say('Omitted for size', report.oversized);
     say('Warning: could not read', report.unreadable);

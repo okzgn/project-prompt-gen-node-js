@@ -112,6 +112,27 @@ function findRepositoryTop(dir) {
 }
 
 /**
+ * Folder that holds info/exclude. In a linked worktree or a submodule,
+ * ".git" is a file pointing to it.
+ */
+function findGitDirectory(top) {
+    const dotGit = path.join(top, '.git');
+    let pointer;
+    try {
+        pointer = fs.readFileSync(dotGit, 'utf8');
+    } catch (e) {
+        return dotGit; // The usual case: ".git" is the folder itself.
+    }
+    const gitDir = path.resolve(top, pointer.replace(/^gitdir:/, '').trim());
+    try {
+        // Linked worktrees share the main repository's info/exclude.
+        return path.resolve(gitDir, fs.readFileSync(path.join(gitDir, 'commondir'), 'utf8').trim());
+    } catch (e) {
+        return gitDir; // A submodule keeps its own.
+    }
+}
+
+/**
  * Rules that apply to `root` from above it, so scanning a subfolder of a
  * repository still honours the repository's .gitignore files.
  */
@@ -120,7 +141,7 @@ function loadParentRules(root) {
     const segments = path.relative(top, root).split(path.sep).filter(Boolean);
     const layers = [];
 
-    const exclude = loadRules(path.join(top, '.git', 'info', 'exclude'), '');
+    const exclude = loadRules(path.join(findGitDirectory(top), 'info', 'exclude'), '');
     if (exclude) layers.push(exclude);
 
     let dir = top;

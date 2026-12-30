@@ -1,6 +1,6 @@
 # Project Prompt Generator
 
-Turn a codebase into **one Markdown file** you can paste into any LLM chat: folder tree, source code and your instructions.
+Turn a codebase into **one text file** you can paste into any LLM chat: folder tree, source code and your instructions, formatted as Markdown.
 
 No dependencies. Nothing is sent anywhere. Version 1.3.0 ([what changed](CHANGELOG.md)).
 
@@ -60,14 +60,14 @@ Then run `project-prompt` inside any project. The examples below use that comman
 | `--instructions=<text>` | Text added at the end of the prompt. | None |
 | `--out=<name>` | File name inside `_prompts/`. | `project_prompt_<timestamp>.txt` |
 | `--write=false` | Print to the terminal (stdout) instead of saving. | `true` |
-| `--keep=<a,b>` | Read folders that are skipped by default or by `.gitignore`. | None |
+| `--keep=<a,b>` | Read these folders even if they are skipped by default or by `.gitignore`. | None |
 | `--gitignore=false` | Do not apply `.gitignore` rules. | `true` |
 | `--allow-secrets` | Keep secret files and do not redact tokens. | Off |
 | `-h`, `--help` / `-v`, `--version` | Show help or version. | |
 
 ### How folder filters work
 
-A plain name (`login`) matches **every** folder with that name. A path (`src/modules/login`) matches **one**, starting from the project folder.
+`--include`, `--restrict` and `--keep` take folder names or paths. A plain name (`login`) matches **every** folder with that name. A path (`src/modules/login`) matches **one**, starting from the project folder.
 
 With `--restrict=modules --include=login`:
 
@@ -80,23 +80,33 @@ src/
 └── app.js         ← code included
 ```
 
-The tree always shows the whole project, so the LLM knows what exists even when it cannot see the code. Files such as `package.json` in the project folder are always included.
+The folder filters never change the tree, so the LLM knows what exists even when it cannot see the code. They also never hide `package.json`, `tsconfig.json`, `angular.json`, `ionic.config.json` or `config.xml` in the project folder.
 
 ---
 
 ## 📦 What goes into the prompt
 
-**Included:** JavaScript and TypeScript (including `.mjs`, `.cjs`), Python, Java, Kotlin, C, C++, C#, Go, Rust, Swift, Ruby, PHP, Dart, shell and PowerShell, HTML, CSS, Vue, Svelte, Astro, SQL, JSON, YAML, TOML, XML, Markdown, `Dockerfile`, `Makefile`, `requirements.txt` and similar.
+**Included**, by extension (upper or lower case):
+
+| Kind | Files |
+| :--- | :--- |
+| Web | `.js` `.mjs` `.cjs` `.jsx` `.ts` `.mts` `.cts` `.tsx` `.html` `.hta` `.css` `.scss` `.sass` `.less` `.vue` `.svelte` `.astro` |
+| Languages | `.py` `.rb` `.php` `.lua` `.java` `.kt` `.kts` `.scala` `.gradle` `.c` `.h` `.cpp` `.cc` `.hpp` `.cs` `.go` `.rs` `.swift` `.dart` `.zig` `.ex` `.exs` `.sol` |
+| Scripts | `.sh` `.ps1` `.bat` `.cmd` `.vbs` |
+| Data, config and docs | `.json` `.yaml` `.yml` `.toml` `.xml` `.md` |
+| Databases, APIs, infrastructure | `.sql` `.prisma` `.graphql` `.gql` `.proto` `.tf` |
+| By name | `Dockerfile` `Containerfile` `Makefile` `CMakeLists.txt` `requirements.txt` `go.mod` `Gemfile` `Rakefile` `Jenkinsfile` `Procfile` and env templates such as `.env.example` |
 
 **Left out:**
 
-- Everything your `.gitignore` files exclude, including the ones above the folder you pack.
-- Dependencies, build output and caches: `node_modules`, `vendor`, `dist`, `build`, `out`, `target`, `obj`, `coverage`, `venv`, `__pycache__`, `.next` and similar.
-- Lock files, minified files (`.min.js`, `.min.css`), `LICENSE`.
+- Every other file type.
+- Everything your `.gitignore` files exclude. When you pack a subfolder, the repository's rules still apply. The global Git ignore file (`core.excludesFile`) is not read.
+- Dependencies, build output and caches, such as `node_modules`, `vendor`, `dist`, `build`, `coverage`, `venv` and `.next` (the full list is at the top of [core/default_to_str.js](core/default_to_str.js)).
+- Lock files and minified files (`.min.js`, `.min.css`).
 - Links to other files or folders (they are never followed).
 - Files over **100 KB** or **3,000 lines**, and binary files (a short note takes their place).
 
-After each run you get a list of what was left out and why, with the option that brings it back when there is one.
+After each run you get a report of what was skipped on purpose (secret files, `.gitignore` matches, ignored folders, links and oversized files), with the option that brings it back when there is one.
 
 ---
 
@@ -106,7 +116,7 @@ Before you paste a prompt into an online service, check what is in it. The tool 
 
 1. It applies your `.gitignore`.
 2. It skips files made to hold credentials: `.env` files, `credentials.json`, `secrets.yml`, service account keys and similar. Templates such as `.env.example` are kept.
-3. It replaces well-known keys with `[REDACTED …]`: private keys, AWS, GitHub, Google, Slack, Stripe, OpenAI, Anthropic and npm tokens, and passwords inside URLs.
+3. It replaces what it recognizes with `[REDACTED …]`: private keys, AWS access key IDs, GitHub, Google, Slack, Stripe (live), OpenAI, Anthropic and npm keys, and passwords inside URLs.
 
 This is a safety net, **not a guarantee**: a password written as plain text in your code is not detected.
 
@@ -165,12 +175,12 @@ const prompt = generateProjectPrompt(
     '../my-app',              // folder
     ['login'],                // include
     ['modules'],              // restrict
-    [],                       // extra files for the configuration section
+    [],                       // extra files to read, even if a filter would skip them
     { onReport: report => console.log(report) }
 );
 ```
 
-Options: `useGitignore` (default `true`), `allowSecrets` (`false`), `keep` (folder names) and `onReport`.
+Options: `useGitignore` (default `true`), `allowSecrets` (`false`), `keep` (folder names or paths) and `onReport`.
 
 ---
 
@@ -181,14 +191,14 @@ index.js                  Command line: arguments, report, output file
 core/default_to_str.js    Scans the project and writes the prompt
 core/gitignore.js         .gitignore rules
 core/secrets.js           Secret files and token redaction
-test/                     Tests
+tests/                    Tests
 ```
 
 ```bash
 npm test
 ```
 
-Tests need Node.js 18 or newer and have no dependencies. One of them compares the `.gitignore` support with `git` itself. The global Git ignore file (`core.excludesFile`) is not read.
+Tests need Node.js 18.13 or newer and have no dependencies. Some compare the `.gitignore` support with `git` itself and are skipped if `git` is not installed.
 
 ---
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed:** `.git/info/exclude` was not applied in linked worktrees and submodules, so files listed there could end up in the prompt.
+- **Fixed:** `--keep` accepts paths, like `--include` and `--restrict`, and warns when nothing matches. Before, a path did nothing.
+- **Docs:** the README lists every file type that is read, and describes the report, the folder filters and the redacted keys more precisely.
+- **Internal:** tests moved to `tests/`, unused ignore entries and the `npm start` script removed.
+
 ## 1.3.0
 
 Safer by default, easier to use, and covered by tests.
@@ -15,12 +22,14 @@ Safer by default, easier to use, and covered by tests.
 | `--include` did nothing without `--restrict`. | On its own, it includes only those folders. |
 | Unknown or incomplete options were ignored or crashed. | They stop with a clear message. |
 | `--write=false` mixed messages into the output. | stdout has only the prompt; messages go to stderr. |
+| The library function printed the project path to the console. | It prints nothing; `onReport` gives the details. |
+| Paths in the prompt used `\` on Windows. | They use `/` on every system. |
 
 ### Added
 
 - Give the folder directly: `project-prompt ../my-app`.
 - `--help`, `--version`, `--keep`, `--gitignore`, `--allow-secrets`, and `--name value` syntax.
-- A report of what was left out, and a rough token count.
+- A report of what was skipped and why, and a rough token count.
 - `package.json` with the `project-prompt` command (`npm install -g .`).
 - Tests (`npm test`).
 - More languages, including `.mjs`, `.cjs`, C, C++, C#, Kotlin, Swift, Ruby and `Dockerfile`.

@@ -5,7 +5,7 @@ const path = require('path');
 const { loadRules, loadParentRules, isIgnored } = require('./gitignore');
 const { isSecretFile, redact } = require('./secrets');
 
-// --- STATIC CFG  ---
+// --- STATIC CFG ---
 const MAX_FILE_BYTES = 100 * 1024;
 const MAX_FILE_LINES = 3000;
 
@@ -20,11 +20,8 @@ const IGNORED_DIRS = new Set([
 // Skipped without mentioning it in the report.
 const QUIET_DIRS = new Set([ '_prompts', '.git', 'node_modules', '.vscode', '.idea', '.vs' ]);
 
-// Lower case.
-const IGNORED_FILES = new Set([
-    'package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'packages.lock.json',
-    'tsconfig.tsbuildinfo', '.editorconfig', 'license', '.gitignore'
-]);
+// Lock files with a readable extension (lower case). Other files are left out by not being listed below.
+const LOCK_FILES = new Set([ 'package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'packages.lock.json' ]);
 const MINIFIED = /\.min\.(js|mjs|cjs|css)$/;
 
 const LANG_BY_EXTENSION = new Map(Object.entries({
@@ -53,7 +50,7 @@ const DEFAULT_CONFIG_FILES = [ 'package.json', 'tsconfig.json', 'ionic.config.js
 /** Markdown tag for a file, or null if the file is not part of the context. */
 function languageOf(name) {
     const lower = name.toLowerCase();
-    if (IGNORED_FILES.has(lower) || MINIFIED.test(lower)) return null;
+    if (LOCK_FILES.has(lower) || MINIFIED.test(lower)) return null;
     if (LANG_BY_NAME.has(lower)) return LANG_BY_NAME.get(lower);
     if (/^\.env(\..+)?$/.test(lower)) return 'properties';
     return LANG_BY_EXTENSION.get(path.extname(lower).slice(1))
@@ -125,7 +122,7 @@ function scan(dir, relativeDir, layers, ctx) {
         const isDir = stat.isDirectory();
         if (!isDir && !stat.isFile()) continue;
 
-        const kept = isDir && ctx.keep.has(name);
+        const kept = isDir && matches(ctx.keep, name, rel);
         if (isDir && !kept && IGNORED_DIRS.has(name)) {
             if (!QUIET_DIRS.has(name)) ctx.report.skippedDirs.push(rel);
             continue;
@@ -259,7 +256,8 @@ function renderSource(nodes, folder, state, ctx) {
  * @param {object} [options]
  * @param {boolean} [options.useGitignore=true] - Skip what .gitignore files exclude.
  * @param {boolean} [options.allowSecrets=false] - Keep secret files and do not redact tokens.
- * @param {string[]} [options.keep] - Folder names to read even if skipped by default or by .gitignore.
+ * @param {string|string[]} [options.keep] - Folders, by name or relative path, to read even if skipped
+ *        by default or by .gitignore.
  * @param {function} [options.onReport] - Receives what was included, skipped and redacted.
  * @returns {string} The prompt.
  */
@@ -283,7 +281,7 @@ function generateProjectPrompt(instructions = '', rootPath = './', folderToInclu
         useGitignore,
         allowSecrets: options.allowSecrets === true,
         gitBase: parent.base,
-        keep: new Set(options.keep || []),
+        keep: toPatterns(options.keep),
         include: toPatterns(folderToInclude),
         restrict: toPatterns(restrictedFolders),
         used: new Set(),
@@ -331,7 +329,7 @@ function generateProjectPrompt(instructions = '', rootPath = './', folderToInclu
     if (instructions) prompt += `${instructions}\n`;
 
     const unmatched = patterns => patterns.filter(pattern => !pattern.hit).map(pattern => pattern.value);
-    ctx.report.unmatched = { include: unmatched(ctx.include), restrict: unmatched(ctx.restrict) };
+    ctx.report.unmatched = { include: unmatched(ctx.include), restrict: unmatched(ctx.restrict), keep: unmatched(ctx.keep) };
     if (options.onReport) options.onReport(ctx.report);
 
     return prompt;

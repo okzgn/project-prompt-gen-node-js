@@ -5,7 +5,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const { generateProjectPrompt } = require('../core/default_to_str');
-const { makeProject, addFiles, includedFiles } = require('./helpers');
+const { makeProject, includedFiles } = require('./helpers');
 
 function generate(root, { include, restrict, config, ...options } = {}) {
     let report;
@@ -90,6 +90,13 @@ test('skips dependencies and build output unless asked to keep them', t => {
     assert.deepStrictEqual(generate(root, { keep: ['dist', 'build'] }).files, ['build/b.js', 'dist/a.js', 'ok.js']);
 });
 
+test('--keep takes names or paths and reports what matched nothing', t => {
+    const root = makeProject(t, { 'build/b.js': '', 'packages/app/build/g.js': '' });
+    assert.deepStrictEqual(generate(root, { keep: ['packages/app/build'] }).files, ['packages/app/build/g.js']);
+    assert.deepStrictEqual(generate(root, { keep: 'build' }).files, ['build/b.js', 'packages/app/build/g.js']);
+    assert.deepStrictEqual(generate(root, { keep: ['bild'] }).report.unmatched.keep, ['bild']);
+});
+
 test('reads common extensions in any case', t => {
     const names = ['a.mjs', 'b.cjs', 'C.JS', 'd.cs', 'e.c', 'Dockerfile', 'requirements.txt', 'f.kt'];
     const root = makeProject(t, Object.fromEntries([...names, 'notes.txt', 'img.png', 'x.constructor'].map(n => [n, 'x'])));
@@ -143,8 +150,7 @@ test('does not follow links', t => {
 });
 
 test('--restrict and --include', async t => {
-    const root = makeProject(t, {});
-    addFiles(root, {
+    const root = makeProject(t, {
         'main.js': '', 'src/other/o.js': '', 'src/modules/loose.js': '',
         'src/modules/login/l.js': '', 'src/modules/login/forms/f.js': '',
         'src/modules/user/u.js': '', 'src/modules/pay/p.js': ''
