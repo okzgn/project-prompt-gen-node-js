@@ -32,7 +32,14 @@
 
     // --- Search index: built from the page before buttons are added to it ---
     const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    const textOf = nodes => nodes.map(node => node.textContent).join(' ').replace(/\s+/g, ' ').trim();
+    // Tab buttons repeat the names their panels already show: leave them out, or they crowd the results.
+    const readable = node => {
+        if (node.nodeType !== Node.ELEMENT_NODE || !$('[role="tablist"]', node)) return node.textContent;
+        const copy = node.cloneNode(true);
+        $('[role="tablist"]', copy).remove();
+        return copy.textContent;
+    };
+    const textOf = nodes => nodes.map(readable).join(' ').replace(/\s+/g, ' ').trim();
     const index = [];
     for (const section of sections) {
         const heading = $('h2', section);

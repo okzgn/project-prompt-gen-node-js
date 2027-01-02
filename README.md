@@ -22,7 +22,7 @@ Change `../my-app` to your project folder. The result is saved in `_prompts/`: o
 npm install -g .
 ```
 
-Now `project-prompt` works in any folder. Keep the cloned folder: the command runs from it, and `git pull` updates it. The examples below use `project-prompt`; `node index.js` does the same.
+Now `project-prompt-gen` works in any folder. Keep the cloned folder: the command runs from it, and `git pull` updates it. The examples below use `project-prompt-gen`; `node index.js` does the same.
 
 **Copy without opening the file.** Save it with a fixed name (`--out=prompt.txt`), then:
 
@@ -49,13 +49,13 @@ In PowerShell, let the tool save the file: redirecting with `>` can corrupt the 
 
 | I want to… | Run |
 | :--- | :--- |
-| Pack the folder I am in | `project-prompt` |
-| Pack another folder | `project-prompt ../backend-api` |
-| Add my question at the end | `project-prompt --instructions="Find security bugs in the login"` |
-| Send only some folders | `project-prompt --include=login,user` |
-| Hide a big folder, except one part | `project-prompt --restrict=modules --include=login` |
-| Choose the file name | `project-prompt --out=prompt.txt` |
-| See it on screen without saving | `project-prompt --write=false` |
+| Pack the folder I am in | `project-prompt-gen` |
+| Pack another folder | `project-prompt-gen ../backend-api` |
+| Add my question at the end | `project-prompt-gen --instructions="Find security bugs in the login"` |
+| Send only some folders | `project-prompt-gen --include=login,user` |
+| Hide a big folder, except one part | `project-prompt-gen --restrict=modules --include=login` |
+| Choose the file name | `project-prompt-gen --out=prompt.txt` |
+| See it on screen without saving | `project-prompt-gen --write=false` |
 
 ## 🔍 Is something missing?
 
@@ -94,7 +94,7 @@ src/
 
 ## 🎛️ All options
 
-`project-prompt [folder] [options]`. Write `--name=value` or `--name value`.
+`project-prompt-gen [folder] [options]`. Write `--name=value` or `--name value`.
 
 | Option | What it does |
 | :--- | :--- |

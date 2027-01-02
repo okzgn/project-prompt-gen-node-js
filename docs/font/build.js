@@ -13,7 +13,7 @@ const WEIGHTS = [
     { style: 'Bold', weight: 700, V: 134, H: 114 }
 ];
 const XH = 520, CAP = 710, ASC = 750, DESC = -220, OV = 10;
-const ROUND = 0.63; // roundness of curves: 0.55 draws a circle, 1 a square
+const ROUND = 0.8; // roundness of curves: 0.55 draws a circle, 1 a square
 
 // --- GEOMETRY ---
 // Outlines are TrueType quadratics. Filled outlines run clockwise and holes the other
@@ -253,7 +253,7 @@ function design({ V, H }) {
     });
     glyph('f', wide(300), 26, 8, g => {
         const x = 58 + l;
-        g.stroke(from(x, 0).line(x, ASC - 130).v(x + 130, ASC - H / 2).line(g.w - 8, ASC - H / 2));
+        g.stroke(from(x, 0).line(x, ASC - tip(130)).v(x + tip(130), ASC - H / 2).line(g.w - 8, ASC - H / 2));
         g.bar(0, g.w - 24, XH, 't');
     });
     glyph('g', w, R, F, g => {

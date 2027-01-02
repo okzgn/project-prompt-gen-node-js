@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Project Prompt Generator: tu proyecto entero en un solo prompt</title>
     <meta name="description" content="CLI sin dependencias que empaqueta un proyecto de código en un solo prompt Markdown para LLM. Se ejecuta en tu computadora y no envía nada a ningún sitio.">
-    <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#0f0e0e" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f7faf9" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0a1212" media="(prefers-color-scheme: dark)">
     <link rel="canonical" href="https://okzgn.github.io/project-prompt-gen-node-js/es/">
     <link rel="alternate" hreflang="en" href="https://okzgn.github.io/project-prompt-gen-node-js/">
     <link rel="alternate" hreflang="es" href="https://okzgn.github.io/project-prompt-gen-node-js/es/">
@@ -36,7 +36,7 @@
     <header class="top">
         <a class="brand" href="#main">
             <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="back" d="M10 2h13l7 7v17H10z"/><path class="front" d="M2 6h15l8 8v16H2z"/><path class="fold" d="M17 6v8h8z"/><path class="lines" d="M7 19h13M7 24.5h8"/></svg>
-            <span>project-prompt</span>
+            <span>project-prompt-gen</span>
         </a>
         <div class="tools">
             <button class="icon-button js-only" type="button" data-theme-toggle data-auto="Tema: automático" data-light="Tema: claro" data-dark="Tema: oscuro">
@@ -73,7 +73,9 @@
                         </a>
                         <a class="button" href="https://github.com/okzgn/project-prompt-gen-node-js">Ver en GitHub</a>
                     </div>
-                    <pre class="code"><code>node index.js ../mi-app</code></pre>
+                    <pre class="code"><code><span>git clone https://github.com/okzgn/<wbr><span class="nw">project-prompt-gen-node-js.git</span></span>
+<span>cd project-prompt-gen-node-js</span>
+<span>node index.js ../mi-app</span></code></pre>
                 </div>
 
                 <div class="art" aria-hidden="true">
@@ -130,18 +132,18 @@
 <pre class="code"><code>git clone https://github.com/okzgn/project-prompt-gen-node-js.git
 cd project-prompt-gen-node-js
 node index.js ../mi-app</code></pre>
-                            <p>Cambia <code>../mi-app</code> por la carpeta de tu proyecto. El resultado se guarda en <code>_prompts/</code>.</p>
+                            <p>Cambia <code>../mi-app</code> por la carpeta de tu proyecto. El resultado se guarda en <code>_prompts/</code>, dentro de la carpeta desde donde ejecutas el comando.</p>
                         </li>
                         <li data-keywords="global comando instalar">
                             <h3>Úsalo desde cualquier lugar <span class="optional">(opcional)</span></h3>
                             <pre class="code"><code>npm install -g .</code></pre>
-                            <p>Ejecútalo una sola vez, dentro de la carpeta clonada. Después, <code>project-prompt</code> funciona en cualquier carpeta. Conserva la carpeta clonada: el comando se ejecuta desde ella y se actualiza con <code>git pull</code>.</p>
-                            <p>Los ejemplos de aquí usan <code>project-prompt</code>; <code>node index.js</code> hace lo mismo.</p>
+                            <p>Ejecútalo una sola vez, dentro de la carpeta clonada. Después, <code>project-prompt-gen</code> funciona en cualquier carpeta. Conserva la carpeta clonada: el comando se ejecuta desde ella y se actualiza con <code>git pull</code>.</p>
+                            <p>Los ejemplos de aquí usan <code>project-prompt-gen</code>; <code>node index.js</code> hace lo mismo.</p>
                         </li>
                         <li data-keywords="chatgpt claude gemini copilot">
                             <h3>Pégalo en tu chat</h3>
                             <p>Abre el archivo de <code>_prompts/</code> y cópialo completo. O cópialo sin abrirlo: guárdalo con un nombre fijo,</p>
-                            <pre class="code"><code>project-prompt <span class="nw">--out=prompt.txt</span></code></pre>
+                            <pre class="code"><code><span class="nw">project-prompt-gen</span> <span class="nw">--out=prompt.txt</span></code></pre>
                             <p>y envíalo al portapapeles:</p>
                             <div class="tabs" data-tabs>
                                 <div role="tablist" class="js-only" aria-label="Tu sistema">
@@ -178,7 +180,7 @@ node index.js ../mi-app</code></pre>
                         <li><b>Tus instrucciones</b> Tu pregunta, al final.</li>
                     </ol>
                     <figure class="sheet output">
-                        <figcaption><span>Salida de: project-prompt <span class="nw">--instructions=</span>"Busca fallos de seguridad en el login"</span></figcaption>
+                        <figcaption><span>Salida de: <span class="nw">project-prompt-gen</span> <span class="nw">--instructions=</span>"Busca fallos de seguridad en el login"</span></figcaption>
 <pre tabindex="0"><span class="hl-head">--- START OF PROJECT CONTEXT ---</span>
 
 PROJECT: "mi-app"
@@ -232,13 +234,13 @@ Busca fallos de seguridad en el login</pre>
                     <h2>Recetas</h2>
                     <p>Busca lo que quieres hacer y copia el comando.</p>
                     <div class="cards">
-                        <div class="card"><h3>Empaquetar la carpeta actual</h3><pre class="code"><code>project-prompt</code></pre></div>
-                        <div class="card"><h3>Empaquetar otra carpeta</h3><pre class="code"><code>project-prompt ../backend-api</code></pre></div>
-                        <div class="card"><h3>Añadir mi pregunta al final</h3><pre class="code"><code>project-prompt <span class="nw">--instructions=</span>"Busca fallos de seguridad en el login"</code></pre></div>
-                        <div class="card"><h3>Enviar solo algunas carpetas</h3><pre class="code"><code>project-prompt <span class="nw">--include=login,user</span></code></pre></div>
-                        <div class="card"><h3>Ocultar una carpeta grande, menos una parte</h3><pre class="code"><code>project-prompt <span class="nw">--restrict=modules</span> <span class="nw">--include=login</span></code></pre></div>
-                        <div class="card"><h3>Elegir el nombre del archivo</h3><pre class="code"><code>project-prompt <span class="nw">--out=prompt.txt</span></code></pre></div>
-                        <div class="card"><h3>Verlo en pantalla sin guardarlo</h3><pre class="code"><code>project-prompt <span class="nw">--write=false</span></code></pre></div>
+                        <div class="card"><h3>Empaquetar la carpeta actual</h3><pre class="code"><code><span class="nw">project-prompt-gen</span></code></pre></div>
+                        <div class="card"><h3>Empaquetar otra carpeta</h3><pre class="code"><code><span class="nw">project-prompt-gen</span> ../backend-api</code></pre></div>
+                        <div class="card"><h3>Añadir mi pregunta al final</h3><pre class="code"><code><span class="nw">project-prompt-gen</span> <span class="nw">--instructions=</span>"Busca fallos de seguridad en el login"</code></pre></div>
+                        <div class="card"><h3>Enviar solo algunas carpetas</h3><pre class="code"><code><span class="nw">project-prompt-gen</span> <span class="nw">--include=login,user</span></code></pre></div>
+                        <div class="card"><h3>Ocultar una carpeta grande, menos una parte</h3><pre class="code"><code><span class="nw">project-prompt-gen</span> <span class="nw">--restrict=modules</span> <span class="nw">--include=login</span></code></pre></div>
+                        <div class="card"><h3>Elegir el nombre del archivo</h3><pre class="code"><code><span class="nw">project-prompt-gen</span> <span class="nw">--out=prompt.txt</span></code></pre></div>
+                        <div class="card"><h3>Verlo en pantalla sin guardarlo</h3><pre class="code"><code><span class="nw">project-prompt-gen</span> <span class="nw">--write=false</span></code></pre></div>
                     </div>
                 </section>
 
@@ -248,12 +250,12 @@ Busca fallos de seguridad en el login</pre>
                     <p>Elige qué código entra. El árbol siempre muestra todos los nombres. Pruébalo:</p>
                     <div class="filters" data-filters data-code-label="con código" data-name-label="solo el nombre">
                         <div class="presets js-only" role="group" aria-label="Filtros de ejemplo">
-                            <button type="button" data-preset="none" data-run="project-prompt">Sin filtro</button>
-                            <button type="button" data-preset="include" data-run="project-prompt --include=login">--include=login</button>
-                            <button type="button" data-preset="restrict" data-run="project-prompt --restrict=modules">--restrict=modules</button>
-                            <button type="button" data-preset="both" data-run="project-prompt --restrict=modules --include=login">los dos</button>
+                            <button type="button" data-preset="none" data-run="project-prompt-gen">Sin filtro</button>
+                            <button type="button" data-preset="include" data-run="project-prompt-gen --include=login">--include=login</button>
+                            <button type="button" data-preset="restrict" data-run="project-prompt-gen --restrict=modules">--restrict=modules</button>
+                            <button type="button" data-preset="both" data-run="project-prompt-gen --restrict=modules --include=login">los dos</button>
                         </div>
-                        <pre class="code"><code data-command>project-prompt --restrict=modules --include=login</code></pre>
+                        <pre class="code"><code data-command><span class="nw">project-prompt-gen</span> --restrict=modules --include=login</code></pre>
                         <div class="file-tree">
 <span data-in="none include restrict both" class="in" data-badge="con código">├── <b>package.json</b></span><span>└── src</span><span data-in="none restrict both" class="in" data-badge="con código">    ├── <b>app.js</b></span><span>    └── modules</span><span data-in="none" class="out" data-badge="solo el nombre">        ├── <b>index.js</b></span><span>        ├── login</span><span data-in="none include both" class="in" data-badge="con código">        │   └── <b>login.js</b></span><span>        └── payments</span><span data-in="none" class="out" data-badge="solo el nombre">            └── <b>pay.js</b></span>
                         </div>
@@ -270,7 +272,7 @@ Busca fallos de seguridad en el login</pre>
                 <section id="options">
                     <p class="tab-label" aria-hidden="true">05</p>
                     <h2>Todas las opciones</h2>
-                    <p><code>project-prompt [carpeta] [opciones]</code>. Escribe <code>--nombre=valor</code> o <code>--nombre valor</code>.</p>
+                    <p><code><span class="nw">project-prompt-gen</span> [carpeta] [opciones]</code>. Escribe <code>--nombre=valor</code> o <code>--nombre valor</code>.</p>
                     <table class="table">
                         <thead><tr><th>Opción</th><th>Qué hace</th></tr></thead>
                         <tbody>

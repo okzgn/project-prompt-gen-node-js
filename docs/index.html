@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Project Prompt Generator: your whole project, one prompt</title>
     <meta name="description" content="Zero-dependency CLI that packs a codebase into a single Markdown prompt for LLMs. It runs on your computer and sends nothing anywhere.">
-    <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#0f0e0e" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f7faf9" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0a1212" media="(prefers-color-scheme: dark)">
     <link rel="canonical" href="https://okzgn.github.io/project-prompt-gen-node-js/">
     <link rel="alternate" hreflang="en" href="https://okzgn.github.io/project-prompt-gen-node-js/">
     <link rel="alternate" hreflang="es" href="https://okzgn.github.io/project-prompt-gen-node-js/es/">
@@ -36,7 +36,7 @@
     <header class="top">
         <a class="brand" href="#main">
             <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="back" d="M10 2h13l7 7v17H10z"/><path class="front" d="M2 6h15l8 8v16H2z"/><path class="fold" d="M17 6v8h8z"/><path class="lines" d="M7 19h13M7 24.5h8"/></svg>
-            <span>project-prompt</span>
+            <span>project-prompt-gen</span>
         </a>
         <div class="tools">
             <button class="icon-button js-only" type="button" data-theme-toggle data-auto="Theme: auto" data-light="Theme: light" data-dark="Theme: dark">
@@ -73,7 +73,9 @@
                         </a>
                         <a class="button" href="https://github.com/okzgn/project-prompt-gen-node-js">View on GitHub</a>
                     </div>
-                    <pre class="code"><code>node index.js ../my-app</code></pre>
+                    <pre class="code"><code><span>git clone https://github.com/okzgn/<wbr><span class="nw">project-prompt-gen-node-js.git</span></span>
+<span>cd project-prompt-gen-node-js</span>
+<span>node index.js ../my-app</span></code></pre>
                 </div>
 
                 <div class="art" aria-hidden="true">
@@ -130,18 +132,18 @@
 <pre class="code"><code>git clone https://github.com/okzgn/project-prompt-gen-node-js.git
 cd project-prompt-gen-node-js
 node index.js ../my-app</code></pre>
-                            <p>Change <code>../my-app</code> to your project folder. The result is saved in <code>_prompts/</code>.</p>
+                            <p>Change <code>../my-app</code> to your project folder. The result is saved in <code>_prompts/</code>, inside the folder where you run the command.</p>
                         </li>
                         <li data-keywords="global command upgrade">
                             <h3>Use it from anywhere <span class="optional">(optional)</span></h3>
                             <pre class="code"><code>npm install -g .</code></pre>
-                            <p>Run it once, inside the cloned folder. Then <code>project-prompt</code> works in any folder. Keep the cloned folder: the command runs from it, and <code>git pull</code> updates it.</p>
-                            <p>The examples here use <code>project-prompt</code>; <code>node index.js</code> does the same.</p>
+                            <p>Run it once, inside the cloned folder. Then <code>project-prompt-gen</code> works in any folder. Keep the cloned folder: the command runs from it, and <code>git pull</code> updates it.</p>
+                            <p>The examples here use <code>project-prompt-gen</code>; <code>node index.js</code> does the same.</p>
                         </li>
                         <li data-keywords="chatgpt claude gemini copilot">
                             <h3>Paste it into your chat</h3>
                             <p>Open the file in <code>_prompts/</code> and copy everything. Or copy it without opening it: save it with a fixed name,</p>
-                            <pre class="code"><code>project-prompt <span class="nw">--out=prompt.txt</span></code></pre>
+                            <pre class="code"><code><span class="nw">project-prompt-gen</span> <span class="nw">--out=prompt.txt</span></code></pre>
                             <p>and send it to the clipboard:</p>
                             <div class="tabs" data-tabs>
                                 <div role="tablist" class="js-only" aria-label="Your system">
@@ -178,7 +180,7 @@ node index.js ../my-app</code></pre>
                         <li><b>Your instructions</b> Your question, at the end.</li>
                     </ol>
                     <figure class="sheet output">
-                        <figcaption><span>Output of: project-prompt <span class="nw">--instructions=</span>"Find security bugs in the login"</span></figcaption>
+                        <figcaption><span>Output of: <span class="nw">project-prompt-gen</span> <span class="nw">--instructions=</span>"Find security bugs in the login"</span></figcaption>
 <pre tabindex="0"><span class="hl-head">--- START OF PROJECT CONTEXT ---</span>
 
 PROJECT: "my-app"
@@ -232,13 +234,13 @@ Find security bugs in the login</pre>
                     <h2>Recipes</h2>
                     <p>Find what you want to do and copy the command.</p>
                     <div class="cards">
-                        <div class="card"><h3>Pack the folder I am in</h3><pre class="code"><code>project-prompt</code></pre></div>
-                        <div class="card"><h3>Pack another folder</h3><pre class="code"><code>project-prompt ../backend-api</code></pre></div>
-                        <div class="card"><h3>Add my question at the end</h3><pre class="code"><code>project-prompt <span class="nw">--instructions=</span>"Find security bugs in the login"</code></pre></div>
-                        <div class="card"><h3>Send only some folders</h3><pre class="code"><code>project-prompt <span class="nw">--include=login,user</span></code></pre></div>
-                        <div class="card"><h3>Hide a big folder, except one part</h3><pre class="code"><code>project-prompt <span class="nw">--restrict=modules</span> <span class="nw">--include=login</span></code></pre></div>
-                        <div class="card"><h3>Choose the file name</h3><pre class="code"><code>project-prompt <span class="nw">--out=prompt.txt</span></code></pre></div>
-                        <div class="card"><h3>See it on screen without saving</h3><pre class="code"><code>project-prompt <span class="nw">--write=false</span></code></pre></div>
+                        <div class="card"><h3>Pack the folder I am in</h3><pre class="code"><code><span class="nw">project-prompt-gen</span></code></pre></div>
+                        <div class="card"><h3>Pack another folder</h3><pre class="code"><code><span class="nw">project-prompt-gen</span> ../backend-api</code></pre></div>
+                        <div class="card"><h3>Add my question at the end</h3><pre class="code"><code><span class="nw">project-prompt-gen</span> <span class="nw">--instructions=</span>"Find security bugs in the login"</code></pre></div>
+                        <div class="card"><h3>Send only some folders</h3><pre class="code"><code><span class="nw">project-prompt-gen</span> <span class="nw">--include=login,user</span></code></pre></div>
+                        <div class="card"><h3>Hide a big folder, except one part</h3><pre class="code"><code><span class="nw">project-prompt-gen</span> <span class="nw">--restrict=modules</span> <span class="nw">--include=login</span></code></pre></div>
+                        <div class="card"><h3>Choose the file name</h3><pre class="code"><code><span class="nw">project-prompt-gen</span> <span class="nw">--out=prompt.txt</span></code></pre></div>
+                        <div class="card"><h3>See it on screen without saving</h3><pre class="code"><code><span class="nw">project-prompt-gen</span> <span class="nw">--write=false</span></code></pre></div>
                     </div>
                 </section>
 
@@ -248,12 +250,12 @@ Find security bugs in the login</pre>
                     <p>Choose which code goes in. The tree always shows every name. Try it:</p>
                     <div class="filters" data-filters data-code-label="code included" data-name-label="name only">
                         <div class="presets js-only" role="group" aria-label="Example filters">
-                            <button type="button" data-preset="none" data-run="project-prompt">No filter</button>
-                            <button type="button" data-preset="include" data-run="project-prompt --include=login">--include=login</button>
-                            <button type="button" data-preset="restrict" data-run="project-prompt --restrict=modules">--restrict=modules</button>
-                            <button type="button" data-preset="both" data-run="project-prompt --restrict=modules --include=login">both</button>
+                            <button type="button" data-preset="none" data-run="project-prompt-gen">No filter</button>
+                            <button type="button" data-preset="include" data-run="project-prompt-gen --include=login">--include=login</button>
+                            <button type="button" data-preset="restrict" data-run="project-prompt-gen --restrict=modules">--restrict=modules</button>
+                            <button type="button" data-preset="both" data-run="project-prompt-gen --restrict=modules --include=login">both</button>
                         </div>
-                        <pre class="code"><code data-command>project-prompt --restrict=modules --include=login</code></pre>
+                        <pre class="code"><code data-command><span class="nw">project-prompt-gen</span> --restrict=modules --include=login</code></pre>
                         <div class="file-tree">
 <span data-in="none include restrict both" class="in" data-badge="code included">├── <b>package.json</b></span><span>└── src</span><span data-in="none restrict both" class="in" data-badge="code included">    ├── <b>app.js</b></span><span>    └── modules</span><span data-in="none" class="out" data-badge="name only">        ├── <b>index.js</b></span><span>        ├── login</span><span data-in="none include both" class="in" data-badge="code included">        │   └── <b>login.js</b></span><span>        └── payments</span><span data-in="none" class="out" data-badge="name only">            └── <b>pay.js</b></span>
                         </div>
@@ -270,7 +272,7 @@ Find security bugs in the login</pre>
                 <section id="options">
                     <p class="tab-label" aria-hidden="true">05</p>
                     <h2>All options</h2>
-                    <p><code>project-prompt [folder] [options]</code>. Write <code>--name=value</code> or <code>--name value</code>.</p>
+                    <p><code><span class="nw">project-prompt-gen</span> [folder] [options]</code>. Write <code>--name=value</code> or <code>--name value</code>.</p>
                     <table class="table">
                         <thead><tr><th>Option</th><th>What it does</th></tr></thead>
                         <tbody>

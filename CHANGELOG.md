@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Renamed:** the installed command is now `project-prompt-gen` (before, `project-prompt`). If you installed it, run `npm install -g .` again in the cloned folder. npm leaves the old command in place, and it still works.
 - **Fixed:** `.git/info/exclude` was not applied in linked worktrees and submodules, so files listed there could end up in the prompt.
 - **Fixed:** in PowerShell, lists such as `--include=login,user` matched no folder with the installed command.
 - **Fixed:** `--keep` accepts paths, like `--include` and `--restrict`, even inside a skipped folder (`--keep=node_modules/my-lib`), and warns when nothing matches. Before, a path did nothing.

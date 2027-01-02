@@ -1,4 +1,4 @@
-/* Website of Project Prompt Generator. One accent, paper and ink, folded corners. */
+/* Website of Project Prompt Generator. One teal accent, paper and ink, folded corners. */
 
 @font-face {
     font-family: 'Sheaf';
@@ -15,20 +15,20 @@
 
 :root {
     color-scheme: light dark;
-    --bg: light-dark(#fafaf8, #0f0e0e);
-    --bg-2: light-dark(#f1f0ee, #191918);
-    --surface: light-dark(#ffffff, #151413);
-    --ink: light-dark(#151412, #efeeec);
-    --ink-2: light-dark(#454341, #cac9c5);
-    --muted: light-dark(#686662, #94928e);
-    --line: light-dark(#e5e4e1, #272625);
-    --line-2: light-dark(#ceccc8, #3b3936);
-    --accent: light-dark(#804333, #d29f8b);
-    --brand: light-dark(#804333, #9c5a47); /* the accent as a background, under white */
-    --accent-soft: light-dark(#f6efec, #211a18);
-    --mark: light-dark(#e8dfc5, #4f4733);
-    --ok: light-dark(#3e674d, #9bc7ab);
-    --shadow: light-dark(rgb(32 28 22 / .2), rgb(0 0 0 / .65));
+    --bg: light-dark(#f7faf9, #0a1212);
+    --bg-2: light-dark(#ebf3f2, #131f1e);
+    --surface: light-dark(#ffffff, #0f1a19);
+    --ink: light-dark(#0d1b1a, #e7f2f0);
+    --ink-2: light-dark(#354a48, #bed1ce);
+    --muted: light-dark(#546a68, #859c99);
+    --line: light-dark(#dce8e6, #1e2d2c);
+    --line-2: light-dark(#bed2cf, #2f4643);
+    --accent: light-dark(#0b6b67, #5dccbf);
+    --brand: light-dark(#0b6b67, #11766f); /* the accent as a background, under white */
+    --accent-soft: light-dark(#e3f3f1, #0f2523);
+    --mark: light-dark(#b2e3db, #15483f);
+    --ok: light-dark(#3f6a1c, #a8d28c);
+    --shadow: light-dark(rgb(9 48 45 / .2), rgb(0 0 0 / .65));
     --sheaf: 'Sheaf', ui-sans-serif, system-ui, sans-serif;
     --mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
     --ease: .18s ease-out;
@@ -114,7 +114,7 @@ kbd { padding: 1px 6px; border: 1px solid var(--line-2); border-bottom-width: 2p
 .mark { width: 28px; height: 28px; }
 .mark .back { fill: var(--line-2); }
 .mark .front { fill: var(--brand); }
-.mark .fold { fill: #e0ccc5; }
+.mark .fold { fill: #b2e3db; }
 .mark .lines { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
 
 /* --- Hero --- */
@@ -165,8 +165,12 @@ kbd { padding: 1px 6px; border: 1px solid var(--line-2); border-bottom-width: 2p
 .button.primary { border-color: var(--ink); background: var(--ink); color: var(--bg); clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 0 100%); }
 .button.primary:hover { border-color: var(--brand); background: var(--brand); color: #fff; }
 .button.primary:focus-visible { outline-color: var(--bg); outline-offset: -6px; }
-.hero pre.code, .hero .code-box { max-width: 420px; margin: 0; }
-.hero pre.code code::before { content: '$ '; color: var(--accent); }
+.hero pre.code, .hero .code-box { max-width: 520px; margin: 0; }
+.hero pre.code { font-size: 12.5px; }
+/* One prompt per command. As flex items, the newlines between them add no blank lines but are still copied. */
+.hero pre.code code { display: flex; flex-direction: column; }
+.hero pre.code code > span { padding-left: 2ch; text-indent: -2ch; }
+.hero pre.code code > span::before { content: '$ '; color: var(--accent); }
 
 /* A sheet of paper with a corner cut and folded down */
 .sheet { position: relative; isolation: isolate; padding: 1px; border-radius: 14px; box-shadow: 0 34px 60px -38px var(--shadow); }
@@ -368,7 +372,7 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; }
     box-shadow: 0 40px 90px -30px var(--shadow);
 }
 .search[open] { display: flex; flex-direction: column; animation: appear var(--ease); }
-.search::backdrop { background: rgb(12 9 6 / .5); backdrop-filter: blur(3px); animation: appear var(--ease); }
+.search::backdrop { background: rgb(4 22 21 / .5); backdrop-filter: blur(3px); animation: appear var(--ease); }
 .search-box { display: flex; align-items: center; gap: 12px; margin: 0; padding: 0 14px 0 18px; border-bottom: 1px solid var(--line); }
 .search-box svg { width: 18px; height: 18px; color: var(--muted); }
 .search-box input { flex: 1; min-width: 0; height: 56px; border: 0; outline: 0; background: none; color: inherit; font: 400 18px var(--sheaf); }
@@ -419,8 +423,11 @@ mark { border-radius: 3px; background: var(--mark); color: var(--ink); }
     .steps > li { padding-left: 44px; }
     .search-hint { display: none; }
 }
-@media (max-width: 440px) {
+@media (max-width: 500px) {
+    /* Below this width the name does not fit next to the buttons. */
     .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 440px) {
     .tools { gap: 6px; }
     .preview pre { padding: 14px 14px 20px; font-size: 11px; }
     .file-tree { font-size: 12px; }

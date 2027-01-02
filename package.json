@@ -4,7 +4,7 @@
   "description": "Zero-dependency CLI that packs a codebase into a single Markdown prompt for LLMs.",
   "main": "core/default_to_str.js",
   "bin": {
-    "project-prompt": "index.js"
+    "project-prompt-gen": "index.js"
   },
   "files": [
     "index.js",

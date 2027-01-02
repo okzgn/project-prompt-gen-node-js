@@ -18,13 +18,13 @@ const OPTIONS = {
 const HELP = `Project Prompt Generator ${version}
 Packs a codebase into a single Markdown prompt for LLMs.
 
-Usage: project-prompt [folder] [options]     (or: node index.js ...)
+Usage: project-prompt-gen [folder] [options]     (or: node index.js ...)
 
 Examples
-  project-prompt                        Pack the current folder
-  project-prompt ../my-app              Pack another folder
-  project-prompt --include=login,user   Only the code of those folders
-  project-prompt --write=false          Print the prompt instead of saving it
+  project-prompt-gen                       Pack the current folder
+  project-prompt-gen ../my-app             Pack another folder
+  project-prompt-gen --include=login,user  Only the code of those folders
+  project-prompt-gen --write=false         Print the prompt instead of saving it
 
 Options
   --include=<a,b>        Include only the code of these folders (names or paths);

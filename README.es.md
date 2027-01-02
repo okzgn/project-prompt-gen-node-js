@@ -22,7 +22,7 @@ Cambia `../mi-app` por la carpeta de tu proyecto. El resultado se guarda en `_pr
 npm install -g .
 ```
 
-Ahora `project-prompt` funciona en cualquier carpeta. Conserva la carpeta clonada: el comando se ejecuta desde ella y se actualiza con `git pull`. Los ejemplos de abajo usan `project-prompt`; `node index.js` hace lo mismo.
+Ahora `project-prompt-gen` funciona en cualquier carpeta. Conserva la carpeta clonada: el comando se ejecuta desde ella y se actualiza con `git pull`. Los ejemplos de abajo usan `project-prompt-gen`; `node index.js` hace lo mismo.
 
 **Cópialo sin abrir el archivo.** Guárdalo con un nombre fijo (`--out=prompt.txt`) y luego:
 
@@ -49,13 +49,13 @@ En PowerShell, deja que la herramienta guarde el archivo: redirigir con `>` pued
 
 | Quiero… | Ejecuta |
 | :--- | :--- |
-| Empaquetar la carpeta actual | `project-prompt` |
-| Empaquetar otra carpeta | `project-prompt ../backend-api` |
-| Añadir mi pregunta al final | `project-prompt --instructions="Busca fallos de seguridad en el login"` |
-| Enviar solo algunas carpetas | `project-prompt --include=login,user` |
-| Ocultar una carpeta grande, menos una parte | `project-prompt --restrict=modules --include=login` |
-| Elegir el nombre del archivo | `project-prompt --out=prompt.txt` |
-| Verlo en pantalla sin guardarlo | `project-prompt --write=false` |
+| Empaquetar la carpeta actual | `project-prompt-gen` |
+| Empaquetar otra carpeta | `project-prompt-gen ../backend-api` |
+| Añadir mi pregunta al final | `project-prompt-gen --instructions="Busca fallos de seguridad en el login"` |
+| Enviar solo algunas carpetas | `project-prompt-gen --include=login,user` |
+| Ocultar una carpeta grande, menos una parte | `project-prompt-gen --restrict=modules --include=login` |
+| Elegir el nombre del archivo | `project-prompt-gen --out=prompt.txt` |
+| Verlo en pantalla sin guardarlo | `project-prompt-gen --write=false` |
 
 ## 🔍 ¿Falta algo?
 
@@ -94,7 +94,7 @@ src/
 
 ## 🎛️ Todas las opciones
 
-`project-prompt [carpeta] [opciones]`. Escribe `--nombre=valor` o `--nombre valor`.
+`project-prompt-gen [carpeta] [opciones]`. Escribe `--nombre=valor` o `--nombre valor`.
 
 | Opción | Qué hace |
 | :--- | :--- |
